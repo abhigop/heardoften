@@ -2,7 +2,7 @@
 
 A single SQLite-backed Durable Object holds the linked device's outbound WebSocket. Its one-minute alarm reopens a running listener after a Worker restart. It can run with your browser closed and your laptop off. The controlling Worker is deployed separately from the public website. Only the authenticated operator page can start or pause the listener and request a QR code.
 
-**Use a dedicated number.** This unofficial [Baileys](https://github.com/WhiskeySockets/Baileys) integration can trigger account restrictions. The cloud device has WhatsApp account access. Unrelated messages may pass through Cloudflare during filtering. Only eligible new direct texts prefixed with `Heard Often:` enter the outbox. The listener does not request chat history, download attachments or send chat replies. It skips offline backfill, groups, self-messages and unprefixed texts. A disconnection can cause missed feedback. The [official Business Cloud API](../../inbound/README.md#whatsapp-cloud-api) is an alternative for a dedicated business account.
+**Use a dedicated number.** This unofficial [Baileys](https://github.com/WhiskeySockets/Baileys) integration can trigger account restrictions. The cloud device has WhatsApp account access. Unrelated messages may pass through Cloudflare during filtering. Only eligible new direct texts prefixed with `Heard Often:` enter the outbox. The listener does not request chat history or download attachments. Automatic thank-you messages are optional. It skips offline backfill, groups, self-messages and unprefixed texts. A disconnection can cause missed feedback. The [official Business Cloud API](../../inbound/README.md#whatsapp-cloud-api) is an alternative for a dedicated business account.
 
 ## Install
 
@@ -39,6 +39,16 @@ Open the new Worker URL over HTTPS. Enter the listener operator key and select *
 Wait for **Connected** and a successful inbox status update. During migration, check that the local queue is empty, then stop the laptop listener. Verify a later heartbeat in the private inbox. Leave only one receiver running per number. Remove the previous device from your phone once you have identified the old session. Keep Cloudflare's new linked device active.
 
 Test from a second phone with `Heard Often: Please let me filter by date.` Check the WhatsApp filter in the private inbox. A successful heartbeat confirms connectivity. A real message tests the complete path.
+
+## Automatic thank-you
+
+To enable a private reply after each new WhatsApp report is saved, add `"AUTO_THANKS": "1"` to the listener’s private deployment JSON and redeploy. Use `"0"` to turn off acknowledgements while leaving collection running. The default is off. The dashboard shows the effective setting and the last attempt, without the sender’s identity or original feedback.
+
+> Thanks for taking the time to share your feedback about Heard Often! We’ve received your message. 😊
+
+The original chat is captured only for eligible direct messages received while the feature is on. It stays in the local delivery queue on Cloudflare until the inbox responds. The chat identifier is excluded from the inbox API payload. Rejected submissions, pre-existing reports, group chats, forwarded texts, self-messages and unrelated conversations do not trigger acknowledgements. Each distinct eligible message can receive one thank-you. The template never quotes customer data and does not trigger the intake prefix.
+
+The Durable Object persists the completed inbox delivery and clears the queued text and destination before attempting the reply. Replays use the existing deduplication ID. **Accepted by WhatsApp** indicates a server acknowledgement, not that the person read it. If a send fails, is skipped during a disconnect or times out, the inbox report remains available. There is no automatic retry of an uncertain send. Check the conversation before following up manually.
 
 ## Operation and privacy
 

@@ -130,10 +130,14 @@ try {
   assert.equal(await byId('qr').getAttribute('src'), null)
   model.qr = gif
   model.state = 'linked'
+  model.autoThanks = true
+  model.lastThanks = { status: 'accepted', stamp: Date.now() }
   model.connectedAt = model.heartbeatAt = Date.now()
   await wait('linked') // automatic poll
   assert.equal(await byId('qr').getAttribute('src'), null)
   assert.notEqual(await byId('heartbeat').innerText(), '—')
+  assert.match(await byId('autoThanks').innerText(), /On/)
+  assert.match(await byId('lastThanks').innerText(), /Accepted by WhatsApp/)
   await checkLayout()
   Object.assign(model, { delivery: 'retrying', queued: 5, code: 503, state: 'reconnecting' })
   await click('refresh')

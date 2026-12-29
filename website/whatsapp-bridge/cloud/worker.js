@@ -5,6 +5,7 @@ import { createAuth, CloudOutbox } from './storage.js'
 import { session } from '../session.js'
 import { post } from '../message.js'
 import { serve } from './access.js'
+import { sendThanks } from './thanks.js'
 
 const inactive = new Set(['stopped', 'signed-out', 'expired', 'failed', 'full', 'paused', 'mismatch'])
 const retryPeriod = 60000
@@ -16,6 +17,7 @@ export class WhatsAppListener extends DurableObject {
     super(ctx, env)
     this.db = ctx.storage
     this.envConfig = env
+    this.autoThanks = env.AUTO_THANKS === '1'
     this.db.sql.exec(`CREATE TABLE IF NOT EXISTS listener (
       id INTEGER PRIMARY KEY, mode TEXT NOT NULL, generation INTEGER NOT NULL, code INTEGER)`)
     const row = this.db.sql.exec('SELECT mode,generation,code FROM listener WHERE id=1').toArray()[0]
@@ -59,6 +61,7 @@ export class WhatsAppListener extends DurableObject {
         number: this.envConfig.WHATSAPP_NUMBER,
         queue: this.queue,
         socket,
+        thank: this.autoThanks ? sendThanks : undefined,
         onDisconnect: (code) => {
           this.code = code
         },
@@ -103,7 +106,14 @@ export class WhatsAppListener extends DurableObject {
       queued: this.queue.count,
       delivery: this.queue.delivery,
     }
-    return { ...status, connectedAt: this.connectedAt, heartbeatAt: this.heartbeatAt, code: this.code }
+    return {
+      ...status,
+      connectedAt: this.connectedAt,
+      heartbeatAt: this.heartbeatAt,
+      code: this.code,
+      autoThanks: this.autoThanks,
+      lastThanks: this.queue.lastThanks,
+    }
   }
   async start() {
     if (this.closing) return false

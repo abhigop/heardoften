@@ -3,6 +3,10 @@ import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { BufferJSON, initAuthCreds, proto } from 'baileys'
 import { CloudOutbox, createAuth } from './storage.js'
+import { EventEmitter } from 'node:events'
+import { session } from '../session.js'
+import { post } from '../message.js'
+import { sendThanks, thankYou } from './thanks.js'
 
 const baileys = { BufferJSON, initAuthCreds, proto }
 const number = '12025550145'
@@ -14,6 +18,7 @@ function database(t) {
   const db = new DatabaseSync(':memory:')
   t.after(() => db.close())
   return {
+    async sync() {},
     sql: {
       exec(query, ...args) {
         const rows = db.prepare(query).all(...args)
@@ -170,4 +175,145 @@ test('queue stays bounded even on duplicate deliveries and retains pending work'
   assert.equal(queue.add(item), false)
   queue.expire(Date.now() + 31 * 86400000)
   assert.equal(queue.count, 1000)
+})
+
+test('new eligible messages get one fixed thank-you only after a durable inbox receipt', async (t) => {
+  let now = Math.floor(Date.now() / 1000) * 1000
+  const clock = () => now
+  const db = database(t)
+  const queue = new CloudOutbox(db, number)
+  const user = { id: number + ':1@s.whatsapp.net', lid: '888888:1@lid' }
+  const ev = new EventEmitter(),
+    ws = new EventEmitter()
+  const calls = [],
+    posts = []
+  let saved = false,
+    synced = false
+  db.sync = async () => {
+    synced = true
+  }
+  const auth = { state: { creds: { me: user } }, close() {} }
+  const conn = {
+    ev,
+    ws,
+    user,
+    connect: async () => {},
+    destroy: async () => {},
+    sendMessage: async (jid, body, { messageId }) => {
+      calls.push({ jid, body, saved, synced, pending: queue.count })
+      ws.emit('CB:ack,class:message', { attrs: { id: 'unrelated', error: 'other' } })
+      ws.emit('CB:ack,class:message', { attrs: { id: messageId } })
+    },
+  }
+  let attempts = 0
+  const app = session({
+    number,
+    queue,
+    auth,
+    socket: () => conn,
+    thank: sendThanks,
+    clock,
+    send: async (body, status) => {
+      if (status) return { code: 200 }
+      posts.push(body)
+      if (!attempts++) return { code: 503 }
+      saved = true
+      return post('g'.repeat(44), body, false, async () => Response.json({ ok: true }))
+    },
+  })
+  app.start()
+  t.after(() => app.stop())
+  const emit = (
+    id,
+    remoteJid = '123456789@lid',
+    text = 'Heard Often: The import failed',
+    fromMe = false,
+    type = 'notify',
+  ) =>
+    ev.emit('messages.upsert', {
+      type,
+      messages: [
+        { key: { remoteJid, fromMe, id }, messageTimestamp: clock() / 1000, message: { conversation: text } },
+      ],
+    })
+  ev.emit('connection.update', { connection: 'open' })
+  emit('old', '123456789@lid', undefined, false, 'append')
+  emit('group', '123456789@g.us')
+  emit('self', user.id)
+  emit('sent', undefined, undefined, true)
+  emit('private', undefined, 'This is a different conversation')
+  emit('reply', undefined, thankYou)
+  assert.equal(queue.count, 0)
+  emit('eligible')
+  emit('eligible')
+  await app.tick()
+  assert.equal(queue.count, 1)
+  assert.equal(calls.length, 0)
+  now += 2000
+  await app.tick()
+  assert.ok(posts.every((body) => !('chat' in body) && !JSON.stringify(body).includes('@lid')))
+  assert.deepEqual(calls, [
+    { jid: '123456789@lid', body: { text: thankYou }, saved: true, synced: true, pending: 0 },
+  ])
+  assert.equal(queue.lastThanks.status, 'accepted')
+  assert.equal(ws.listenerCount('CB:ack,class:message'), 0)
+  emit('eligible')
+  await app.tick()
+  assert.equal(calls.length, 1)
+  const again = new CloudOutbox(db, number)
+  again.add(posts[0], '123456789@lid')
+  assert.equal(again.count, 0)
+  assert.equal(again.lastThanks.status, 'accepted')
+  emit('second', '12025550146:3@s.whatsapp.net')
+  await app.tick()
+  assert.equal(calls[1].jid, '12025550146@s.whatsapp.net')
+})
+
+test('the receipt gate rejects a 200 parked page and invalid success responses', async () => {
+  for (const r of [
+    new Response('<html>parked</html>'),
+    Response.json({ ok: false }),
+    Response.json({}),
+    new Response('malformed', { headers: { 'Content-Type': 'application/json' } }),
+  ]) {
+    const { code } = await post('g'.repeat(44), item, false, async () => r)
+    assert.equal(code, 0)
+  }
+})
+
+test('old and rejected reports never trigger messages. An ambiguous send is never retried', async (t) => {
+  const db = database(t),
+    queue = new CloudOutbox(db, number)
+  const chat = '12025550146@s.whatsapp.net'
+  let sends = 0
+  const thank = async () => {
+    sends++
+    throw Error('ambiguous')
+  }
+  const added = async (id, code, recipient) => {
+    queue.add({ ...item, id }, recipient)
+    await queue.flush(async () => ({ code }), Date.now(), thank)
+  }
+  await added('before-rollout', 200)
+  await added('invalid', 400, chat)
+  assert.equal(sends, 0)
+  await added('new', 200, chat)
+  assert.equal(queue.lastThanks.status, 'failed')
+  assert.equal(queue.count, 0)
+  await added('new', 200, chat)
+  assert.equal(sends, 1)
+  assert.equal(queue.delivery, 'ready')
+})
+
+test('no duplicate send after server rejection or missing acknowledgement', async () => {
+  const conn = { ev: new EventEmitter(), ws: new EventEmitter(), user: { id: number + '@s.whatsapp.net' } }
+  let sends = 0
+  conn.sendMessage = async (jid, body, { messageId }) => {
+    if (++sends === 1) conn.ws.emit('CB:ack,class:message', { attrs: { id: messageId, error: 'rejected' } })
+  }
+  assert.equal(await sendThanks(conn, '12025550146@s.whatsapp.net', 20), 'failed')
+  assert.equal(await sendThanks(conn, '12025550146@s.whatsapp.net', 20), 'unconfirmed')
+  assert.equal(sends, 2)
+  assert.equal(conn.ev.listenerCount('connection.update'), 0)
+  assert.equal(conn.ws.listenerCount('CB:ack,class:message'), 0)
 })

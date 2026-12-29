@@ -10,7 +10,7 @@ Share the website's WhatsApp link with customers. It opens a new chat with `Hear
 
 > Heard Often: Please let me filter by product team.
 
-Only live, incoming, direct text messages with this prefix (case-insensitive) are eligible. The body must contain at least five non-whitespace characters including a letter or digit, and fit in 4,000 characters. Groups, broadcasts, status updates, outgoing messages, history, offline backfills, media, protocol edits and unprefixed messages are excluded. The bridge never sends chat replies or downloads attachments. The library exchanges device protocol traffic with WhatsApp.
+Only live, incoming, direct text messages with this prefix (case-insensitive) are eligible. The body must contain at least five non-whitespace characters including a letter or digit, and fit in 4,000 characters. Groups, broadcasts, status updates, outgoing messages, history, offline backfills, media, protocol edits and unprefixed messages are excluded. The local listener never sends chat replies. The [Cloudflare listener](cloud/README.md#automatic-thank-you) can acknowledge a saved report when that option is enabled. Neither listener downloads attachments. The library exchanges device protocol traffic with WhatsApp.
 
 The bridge sends a SHA-256 deduplication ID, the body after the prefix, the sender's display name and a phone number if WhatsApp supplies one. WhatsApp can provide a private identifier instead of the phone number. No quoted messages or conversation history are forwarded. Tell customers what is collected before they send feedback.
 

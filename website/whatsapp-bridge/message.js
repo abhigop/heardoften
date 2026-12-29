@@ -7,6 +7,16 @@ export function paired(user, expected) {
   return Boolean(expected && user?.id && phone.exec(user.id)?.[1] === expected)
 }
 
+// Never derive a reply destination from feedback text, a user-supplied contact
+// field or a quoted message. Only the authenticated direct chat is eligible.
+export function directChat(jid, user, expected) {
+  if (!paired(user, expected) || typeof jid !== 'string') return
+  const match = userJid.exec(jid)
+  if (!match || match[1] === expected || match[1] === userJid.exec(user.lid)?.[1]) return
+  if (!match[2].endsWith('lid') && !phone.test(jid)) return
+  return match[1] + '@' + match[2]
+}
+
 export function feedback(item, user, expected, openedSec, nowSec) {
   if (
     !paired(user, expected) ||
@@ -92,6 +102,18 @@ export async function post(token, body, status = false, request = fetch) {
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify(body),
     })
+    if (response.ok) {
+      // The inbox responds only after committing the report. A 200 HTML page
+      // (e.g. a parked domain) is not a receipt and cannot trigger a reply.
+      if (
+        response.status !== 200 ||
+        !/^application\/json\b/i.test(response.headers.get('content-type') || '')
+      ) {
+        await response.body?.cancel()
+        return { code: 0 }
+      }
+      return { code: (await response.json())?.ok === true ? 200 : 0 }
+    }
     const retry = response.headers.get('retry-after')
     await response.body?.cancel()
     const seconds = retry && /^\d+$/.test(retry) ? Number(retry) : (Date.parse(retry) - Date.now()) / 1000

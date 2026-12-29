@@ -86,6 +86,7 @@ const retention = 30 * 86400000
 export class CloudOutbox {
   constructor(storage, number) {
     const { sql } = storage
+    this.storage = storage
     this.sql = sql
     const hash = createHash('sha256').update(number).digest('hex')
     sql.exec('CREATE TABLE IF NOT EXISTS wa_account (slot INTEGER PRIMARY KEY, hash TEXT NOT NULL)')
@@ -96,6 +97,9 @@ export class CloudOutbox {
     sql.exec(`CREATE TABLE IF NOT EXISTS wa_outbox (
       seq INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, body TEXT, stamp INTEGER NOT NULL,
       failures INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0, limited INTEGER NOT NULL DEFAULT 0
+    )`)
+    sql.exec(`CREATE TABLE IF NOT EXISTS wa_last_thanks (
+      slot INTEGER PRIMARY KEY, status TEXT NOT NULL, stamp INTEGER NOT NULL
     )`)
     // Even while idle the listener polls for work. Never scan delivered IDs on each tick.
     sql.exec('CREATE INDEX IF NOT EXISTS wa_pending ON wa_outbox(seq) WHERE body IS NOT NULL')
@@ -120,33 +124,59 @@ export class CloudOutbox {
     return this.sql.exec('SELECT COUNT(*) AS n FROM wa_outbox WHERE body IS NOT NULL').one().n
   }
 
-  add({ id, message, contact, author }) {
+  add({ id, message, contact, author }, chat) {
     if (this.count >= 1000) return !!this.sql.exec('SELECT 1 FROM wa_outbox WHERE id=?', id).toArray().length
     this.sql.exec(
       'INSERT OR IGNORE INTO wa_outbox(id,body,stamp) VALUES(?,?,?)',
       id,
-      JSON.stringify({ id, message, contact, author }),
+      JSON.stringify({ id, message, contact, author, chat }),
       Date.now(),
     )
     return true
   }
 
-  async flush(send, now = Date.now()) {
+  get lastThanks() {
+    return this.sql.exec('SELECT status,stamp FROM wa_last_thanks WHERE slot=1').toArray()[0] ?? null
+  }
+
+  recordThanks(status, stamp) {
+    this.sql.exec('INSERT OR REPLACE INTO wa_last_thanks(slot,status,stamp) VALUES(1,?,?)', status, stamp)
+  }
+
+  async flush(send, now = Date.now(), thank) {
     if (this.busy || now < this.resume) return
     const entry = this.next()
     if (!entry) return
     this.busy = true
     try {
-      const { code, retryMs } = await send(JSON.parse(entry.body))
+      const { chat, ...report } = JSON.parse(entry.body)
+      const { code, retryMs } = await send(report)
       if ((code >= 200 && code < 300) || [400, 413, 422].includes(code)) {
-        this.sql.exec(
-          'UPDATE wa_outbox SET body=NULL,stamp=?,failures=0,retry_at=0,limited=0 WHERE id=?',
-          now,
-          entry.id,
-        )
+        const claimed = this.sql
+          .exec(
+            'UPDATE wa_outbox SET body=NULL,stamp=?,failures=0,retry_at=0,limited=0 WHERE id=? AND body IS NOT NULL RETURNING id',
+            now,
+            entry.id,
+          )
+          .toArray().length
         this.expire(now)
         this.delivery = code >= 400 ? 'rejected' : 'ready'
         this.failures = this.resume = 0
+        // Claim first. If the connection drops after sending, replaying a
+        // thank-you could double-message the person. Keep the report saved.
+        if (claimed && code === 200 && chat && thank) {
+          this.recordThanks('unconfirmed', now)
+          try {
+            await this.storage.sync()
+            const result = await thank(chat)
+            this.recordThanks(
+              ['accepted', 'failed', 'skipped'].includes(result) ? result : 'unconfirmed',
+              now,
+            )
+          } catch {
+            this.recordThanks('failed', now)
+          }
+        }
       } else if (code >= 400 && code < 500 && ![408, 429].includes(code)) {
         this.delivery = 'paused'
         this.resume = Infinity

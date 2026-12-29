@@ -1,6 +1,6 @@
 # Collect feedback from external channels
 
-These adapters receive messages for the private Heard Often feedback inbox. Visitors to the demo cannot read the inbox. The adapters never reply, forward mail or download media.
+These adapters receive messages for the private Heard Often feedback inbox. Visitors to the demo cannot read the inbox. These inbound adapters never reply, forward mail or download media. The separate [Cloudflare linked device](../whatsapp-bridge/cloud/README.md#automatic-thank-you) can thank senders after a successful save.
 
 ## Prepare the Worker
 

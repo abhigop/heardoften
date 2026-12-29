@@ -1,4 +1,4 @@
-import { feedback, paired } from './message.js'
+import { directChat, feedback, paired } from './message.js'
 import { renderCode } from './qr.js'
 
 // Baileys logs can include participant identifiers and protocol state.
@@ -16,7 +16,16 @@ const silent = {
 }
 const terminal = new Set([401, 403, 405, 411, 440, 500])
 
-export function session({ number, auth, queue, socket, send, clock = Date.now, onDisconnect = () => {} }) {
+export function session({
+  number,
+  auth,
+  queue,
+  socket,
+  send,
+  clock = Date.now,
+  onDisconnect = () => {},
+  thank,
+}) {
   let state = 'connecting'
   let qr,
     expiry,
@@ -155,7 +164,9 @@ export function session({ number, auth, queue, socket, send, clock = Date.now, o
       try {
         for (const item of messages) {
           const payload = feedback(item, conn.user, number, openedSec, Math.floor(clock() / 1000))
-          if (payload && !queue.add(payload)) return pause('full')
+          if (!payload) continue
+          const chat = thank && directChat(item.key.remoteJid, conn.user, number)
+          if (!queue.add(payload, chat)) return pause('full')
         }
       } catch {
         pause('failed')
@@ -169,7 +180,16 @@ export function session({ number, auth, queue, socket, send, clock = Date.now, o
     if (clock() - lastHeartbeat >= 120000) heartbeat(true)
     if (!queue.busy) {
       pending = queue
-        .flush(send, clock())
+        .flush(
+          send,
+          clock(),
+          thank &&
+            (async (chat) => {
+              if (stopped || !active || !valid() || directChat(chat, conn.user, number) !== chat)
+                return 'skipped'
+              return thank(conn, chat)
+            }),
+        )
         .then(() => {
           if (queue.delivery === 'paused') pause('paused')
         })

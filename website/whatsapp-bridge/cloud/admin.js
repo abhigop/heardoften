@@ -109,6 +109,8 @@ strong {color:#191834}
       <div><dt>Waiting to send</dt><dd id="queued"></dd></div>
       <div><dt>Connected since</dt><dd id="since"></dd></div>
       <div><dt>Last inbox check</dt><dd id="heartbeat"></dd></div>
+      <div><dt>Automatic thank-you</dt><dd id="autoThanks"></dd></div>
+      <div><dt>Last thank-you</dt><dd id="lastThanks"></dd></div>
     </dl>
     <small id="notice" role="status"></small>
     <div class="actions">
@@ -163,7 +165,7 @@ strong {color:#191834}
     busy = false
     current = ''
     clearCode()
-    for (const id of ['title','guide','delivery','notice','queued','since','heartbeat','status','problem','detail']) el(id).textContent = ''
+    for (const id of ['title','guide','delivery','notice','queued','since','heartbeat','status','problem','detail','autoThanks','lastThanks']) el(id).textContent = ''
     el('status').removeAttribute('data-state')
     panel.hidden = el('privacy').hidden = el('lock').hidden = true
     gate.hidden = false
@@ -194,6 +196,10 @@ strong {color:#191834}
     el('queued').textContent = Number.isInteger(data.queued) && data.queued >= 0 ? String(data.queued) : '—'
     el('since').textContent = time(data.connectedAt)
     el('heartbeat').textContent = time(data.heartbeatAt)
+    el('autoThanks').textContent = data.autoThanks ? 'On · after inbox save' : 'Off'
+    const results = { accepted:'Accepted by WhatsApp', failed:'Failed', skipped:'Skipped', unconfirmed:'Not confirmed' }
+    el('lastThanks').textContent = Object.hasOwn(results, data.lastThanks?.status)
+      ? results[data.lastThanks.status] + ' · ' + time(data.lastThanks.stamp) : '—'
     const note = Object.hasOwn(notice, data.delivery) ? notice[data.delivery] : ''
     const code = Number.isInteger(data.code) && data.code > 0 && current !== 'linked' ? 'Connection code ' + data.code : ''
     const summary = [note, code].filter(Boolean).join(' ')
