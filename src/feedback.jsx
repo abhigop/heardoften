@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Papa from 'papaparse'
+import { webDemo } from './web-demo.js'
 import {
   Check,
   Upload,
@@ -139,7 +140,7 @@ export function exportFeedback(rows, byId, members) {
     'heardoften-feedback',
   )
 }
-export function AddFeedback({ onClose, themeId }) {
+export function AddFeedback({ onClose, themeId, sample }) {
   const { save, show, themes, openFeedback, options: dimensions } = useApp()
   const { busy, error, run } = useJob()
   const [id] = useState(() => crypto.randomUUID())
@@ -163,6 +164,7 @@ export function AddFeedback({ onClose, themeId }) {
         }}
       >
         <div className="formbody">
+          {webDemo && <webDemo.Sample />}
           <Field
             label="Feedback"
             help="Heard Often suggests a category, area, sentiment and urgency, then looks for a matching theme."
@@ -173,18 +175,29 @@ export function AddFeedback({ onClose, themeId }) {
               maxLength={20000}
               rows={4}
               name="text"
+              defaultValue={sample?.text}
               placeholder="Paste the customer's own words…"
             />
           </Field>
           <div className="formgrid">
             <Field label="Customer">
-              <input name="person" placeholder="Name" maxLength={300} />
+              <input name="person" defaultValue={sample?.person} placeholder="Name" maxLength={300} />
             </Field>
             <Field label="Company">
-              <input name="company" placeholder="Company name" maxLength={300} />
+              <input
+                name="company"
+                defaultValue={sample?.company}
+                placeholder="Company name"
+                maxLength={300}
+              />
             </Field>
             <Field label="Source">
-              <input name="source" defaultValue="Manual" list="channels" maxLength={100} />
+              <input
+                name="source"
+                defaultValue={sample?.source || 'Manual'}
+                list="channels"
+                maxLength={100}
+              />
               <datalist id="channels">
                 {[
                   'Interview',
@@ -1156,9 +1169,11 @@ export function Feedback() {
               Import CSV
             </Option>
           )}
-          <Option icon={Link2} onClick={() => show('shareSearch')}>
-            Share search
-          </Option>
+          {!webDemo && (
+            <Option icon={Link2} onClick={() => show('shareSearch')}>
+              Share search
+            </Option>
+          )}
           {edit && (
             <Option icon={AudioLines} onClick={() => show('transcript')}>
               Import transcript

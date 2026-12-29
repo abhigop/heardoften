@@ -1,2 +1,5 @@
 .wrangler/
 .dev.vars*
+/public/demo/
+/wrangler.live.jsonc
+.private/

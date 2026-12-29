@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Give feedback | Heard Often</title>
+  <meta name="description" content="Send the Heard Often team a private note. Suggest a feature, report a problem or tell us what worked for you.">
+  <link rel="canonical" href="https://heardoften.com/feedback/">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/feedback/feedback.css">
+  <script defer src="/feedback/feedback.js"></script>
+</head>
+<body>
+  <a class="skip" href="#feedback">Skip to feedback form</a>
+  <header>
+    <div class="wrap nav">
+      <a class="wordmark" href="/" aria-label="Heard Often home"><img src="/favicon.svg" width="34" height="34" alt="">Heard Often</a>
+      <nav aria-label="Main">
+        <a href="/#tour">Product tour</a>
+        <a href="/#install">Self-host</a>
+        <a class="github" href="https://github.com/abhigop/heardoften"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
+      </nav>
+      <a class="button small" href="/demo/" data-demo>Try demo</a>
+    </div>
+  </header>
+  <main class="compose">
+    <div class="wrap">
+      <div class="intro">
+        <h1>Tell us what you think.</h1>
+        <p class="lead">What worked in Heard Often? What got in your way? Send a private note to the team.</p>
+      </div>
+      <section id="feedback" class="sheet" aria-label="Give feedback">
+        <noscript>
+          <p>Enable JavaScript to send private feedback. You can also <a href="https://github.com/abhigop/heardoften/issues/new/choose">open a public issue on GitHub</a>.</p>
+        </noscript>
+        <form id="note" hidden novalidate method="post">
+          <fieldset id="fields">
+            <legend>What would you like to share?</legend>
+            <div class="choices">
+              <label>
+                <input type="radio" name="type" value="idea" checked>
+                <span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#idea"></use></svg> Idea</span>
+              </label>
+              <label>
+                <input type="radio" name="type" value="bug">
+                <span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bug"></use></svg> Bug</span>
+              </label>
+              <label>
+                <input type="radio" name="type" value="praise">
+                <span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#praise"></use></svg> Praise</span>
+              </label>
+              <label>
+                <input type="radio" name="type" value="other">
+                <span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#message"></use></svg> Other</span>
+              </label>
+            </div>
+            <div class="entry">
+              <label for="message">Your feedback</label>
+              <span id="count" aria-hidden="true">0 / 4,000</span>
+              <textarea name="message" id="message" rows="5" required minlength="5" maxlength="4000" aria-describedby="prompt-message length message-error"></textarea>
+              <span id="length" class="sr">5 to 4,000 characters.</span>
+              <p id="prompt-message">What would make Heard Often more useful?</p>
+              <p class="problem" id="message-error" role="alert"></p>
+            </div>
+            <div class="entry">
+              <label for="email">Email <span>(optional)</span></label>
+              <input id="email" type="email" name="email" inputmode="email" autocomplete="email" spellcheck="false" maxlength="254" placeholder="you@example.com" aria-describedby="prompt-email email-error">
+              <p id="prompt-email">Include your email if we can follow up with you.</p>
+              <p class="problem" id="email-error" role="alert"></p>
+            </div>
+            <label class="sr" aria-hidden="true">Leave this blank
+              <input id="website" name="website" tabindex="-1" autocomplete="off" type="text">
+            </label>
+          </fieldset>
+          <p class="problem notice" id="send-error" role="alert"></p>
+          <div class="submit-row">
+            <button class="button" type="submit"><span>Send feedback</span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></button>
+            <span class="privacy"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#lock"></use></svg> Private to the team</span>
+          </div>
+        </form>
+        <div class="sent" hidden>
+          <div class="tick"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg></div>
+          <h2 tabindex="-1">Thanks for your feedback.</h2>
+          <p>Your note reached the Heard Often team. Keep this reference if you want to follow up.</p>
+          <p>Reference <strong id="reference"></strong></p>
+          <div class="actions">
+            <a class="button" href="/" id="return">Back to the website</a>
+            <button type="button" class="out" id="again">Send another note</button>
+          </div>
+        </div>
+        <p class="data-note">We save your message, its category, whether you came from the demo and any email you provide. We use a hash of your IP address to limit spam. Please leave out passwords and customer data.</p>
+      </section>
+      <aside aria-labelledby="alternatives">
+        <h2 id="alternatives">Other ways to reach us</h2>
+        <ul class="channels">
+          <li>
+            <a href="https://github.com/abhigop/heardoften/issues/new/choose">
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg>
+              <span><strong>Open a GitHub issue</strong><span>Public on GitHub. We also save new issues and comments in our inbox.</span></span>
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#external"></use></svg>
+            </a>
+          </li>
+          <li hidden>
+            <a id="mail">
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg>
+              <span><strong>Send a private email</strong><span id="address"></span></span>
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#external"></use></svg>
+            </a>
+          </li>
+          <li hidden>
+            <a id="whatsapp" rel="noopener noreferrer">
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#message"></use></svg>
+              <span><strong>Message us on WhatsApp</strong><span>Keep “Heard Often: ” at the start. We may save your text, display name and number in our feedback inbox.</span></span>
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#external"></use></svg>
+            </a>
+          </li>
+        </ul>
+        <a class="security" href="https://github.com/abhigop/heardoften/blob/main/SECURITY.md">Report a security issue privately</a>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

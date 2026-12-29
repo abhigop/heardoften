@@ -1,0 +1,17 @@
+{
+  "name": "heardoften-whatsapp-bridge",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node bridge.js",
+    "test": "node --test *.test.js"
+  },
+  "dependencies": {
+    "baileys": "7.3.1",
+    "qrcode-generator": "2.0.4"
+  }
+}

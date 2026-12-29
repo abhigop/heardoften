@@ -32,9 +32,10 @@
         <a href="#integrations">Integrations</a>
         <a href="#ai-policy">AI controls</a>
         <a href="#faq">FAQ</a>
+        <a class="feedback-link" href="/feedback/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#message"></use></svg> Give feedback</a>
         <a class="github" href="https://github.com/abhigop/heardoften"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
       </nav>
-      <a class="button small" href="#install">Get started</a>
+      <a class="button small" href="/demo/">Try demo</a>
       <button class="icon-button menu" type="button" aria-expanded="false" aria-controls="links" aria-label="Navigation menu" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg></button>
     </div>
   </header>
@@ -45,10 +46,10 @@
           <h1>See what your customers keep asking for.</h1>
           <p>Heard Often brings support tickets, reviews and surveys together. Group repeat requests into one theme and see how many customers it affects.</p>
           <div class="actions">
-            <a class="button" href="#tour">Explore the product <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#down"></use></svg></a>
+            <a class="button" href="/demo/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#play"></use></svg> Try the live demo</a>
             <a class="button ghost" href="https://github.com/abhigop/heardoften"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> View on GitHub</a>
           </div>
-          <p class="licence">Open source under the <a href="https://github.com/abhigop/heardoften/blob/main/LICENSE">MIT license</a>. Host it yourself.</p>
+          <p class="licence">No sign-up or install. <a href="#install">Host it yourself</a> or <a href="/feedback/">give feedback</a>.</p>
         </div>
         <div class="example" id="example">
           <div class="exercise">
@@ -151,7 +152,10 @@
             <figcaption><h3>Tell customers what changed</h3><p>Publish progress on a request. Customers can vote, follow updates and come back to tell you if a fix worked.</p></figcaption>
           </figure>
         </div>
-        <a class="out" href="https://github.com/abhigop/heardoften/releases/latest/download/heardoften-guide.pdf"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#download"></use></svg> Download the illustrated guide (PDF)</a>
+        <div class="tour-actions">
+          <a class="button" href="/demo/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#play"></use></svg> Try the live demo</a>
+          <a class="out" href="https://github.com/abhigop/heardoften/releases/latest/download/heardoften-guide.pdf"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#download"></use></svg> Download the illustrated guide (PDF)</a>
+        </div>
         <dialog aria-labelledby="viewer-title">
           <div class="box-head">
             <strong id="viewer-title">Product screenshot</strong>
@@ -216,7 +220,8 @@ npm run demo</code></pre>
       <div class="wrap">
         <h2 id="faq-title">Common questions</h2>
         <div>
-          <details><summary>Is Heard Often free? <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg></summary><p>Yes. The MIT license lets you use, change and host the software yourself. You cover your server costs and any paid services you choose to connect.</p></details>
+          <details><summary>Can I try it without installing anything? <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg></summary><p>Yes. <a href="/demo/">Open the demo</a> to explore a sample workspace in your browser. Try searching reports and reviewing themes. Use fictional data only. To tell us about the product, <a href="/feedback/">send feedback</a> separately.</p></details>
+          <details><summary>Is Heard Often free? <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg></summary><p>Yes. The <a href="https://github.com/abhigop/heardoften/blob/main/LICENSE">MIT license</a> lets you use, change and host the software yourself. You cover your server costs and any paid services you choose to connect.</p></details>
           <details><summary>Can I bring feedback from other sources? <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg></summary><p>Yes. Import a CSV or an interview transcript, add a customer portal, run a survey or send reports through the <a href="https://github.com/abhigop/heardoften/blob/main/docs/connectors.md">feedback API</a>.</p></details>
           <details><summary>How does it tell a follow-up from a new customer? <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg></summary><p>Each report stays linked to its source. Reports from the same linked customer can appear together under a theme and count as one person. If identities differ across tools, check the matches before relying on the totals.</p></details>
           <details><summary>Do I need an AI subscription? <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg></summary><p>No. Search, classification, grouping and weekly summaries work on your own server. You can add a local semantic model or configure an external provider for tasks such as translation.</p></details>
@@ -232,6 +237,7 @@ npm run demo</code></pre>
       <a class="wordmark" href="/" aria-label="Heard Often home"><img src="/favicon.svg" width="34" height="34" alt="">Heard Often</a>
       <div>Built by <a href="https://abhinandgopal.com/" rel="author">Abhinand Gopal</a></div>
       <nav aria-label="Resources">
+        <a href="/feedback/">Give feedback</a>
         <a href="https://github.com/abhigop/heardoften"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
         <a href="https://github.com/abhigop/heardoften/releases">Releases</a>
         <a href="https://github.com/abhigop/heardoften/blob/main/CONTRIBUTING.md">Contribute</a>

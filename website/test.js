@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 const path = (s) => fileURLToPath(new URL(s, import.meta.url))
 const dir = path('public')
-const headers = readFileSync(path('public/_headers'), 'utf8').split('\n\n')[0].split('\n').slice(1)
+const headers = readFileSync(path('public/_headers'), 'utf8').split(/\r?\n\r?\n/)[0].split('\n').slice(1)
 const app = express()
 app.use((req, res, next) => {
   for (const line of headers) {
@@ -37,6 +37,124 @@ async function audit(page, label) {
     errors.push([label, item.id, item.nodes.map(n => [n.target, n.failureSummary])])
   }
 }
+async function checkFeedback(ctx) {
+  const page = await ctx.newPage()
+  page.setDefaultTimeout(6000)
+  page.on('pageerror', e => errors.push(e.message))
+  let channels = { email: 'feedback@unit.example', whatsapp: 'https://wa.me/12025550123?text=Heard%20Often%3A%20' }
+  const notes = []
+  let result = 'offline'
+  const connection = Promise.withResolvers()
+  const reference = 'HO-8BC433EF'
+  await page.route('**/*', r => {
+    const req = r.request()
+    const url = new URL(req.url())
+    if (url.origin !== origin) {
+      errors.push('External request ' + req.url())
+      return r.abort()
+    }
+    if (url.pathname === '/api/channels') return r.fulfill({ json: channels })
+    if (url.pathname !== '/api/feedback') return r.continue()
+    assert.equal(req.method(), 'POST')
+    assert.equal(req.headers().origin, origin)
+    assert.equal(req.headers()['content-type'], 'application/json')
+    notes.push(req.postDataJSON())
+    if (result === 'offline') return connection.promise.then(() => r.abort())
+    if (result === 'slowdown') return r.fulfill({ status: 429, json: { error: 'Too many requests' } })
+    if (result === 'invalid') return r.fulfill({ json: { ok: true } })
+    return r.fulfill({ status: 201, json: { ok: true, reference } })
+  })
+  const form = page.locator('#note')
+  const message = page.locator('#message')
+  const email = page.locator('#email')
+  const submit = form.getByRole('button')
+  const open = async (source) => {
+    await Promise.all([
+      page.waitForResponse(origin + '/api/channels'),
+      page.goto(origin + '/feedback/?source=' + source),
+    ])
+    await form.waitFor()
+    await page.evaluate(() => document.fonts.ready)
+  }
+  await open('demo')
+  assert.equal(await page.locator('[data-demo]').innerText(), 'Back to demo')
+  assert.ok(await page.locator('a[href="https://github.com/abhigop/heardoften/issues/new/choose"]').isVisible())
+  await page.locator('#mail').waitFor()
+  assert.equal(await page.locator('#mail').getAttribute('href'), 'mailto:' + channels.email)
+  assert.equal(await page.locator('#whatsapp').getAttribute('href'), channels.whatsapp)
+  for (const width of [320, 360, 390, 430, 555, 768, 880, 881, 950, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await checkWidth(page)
+    if ([320, 390, 881, 1440].includes(width)) await shot(page, 'feedback-' + width, { fullPage: true })
+    if ([390, 1440].includes(width)) await audit(page, 'feedback-' + width)
+  }
+  await page.getByRole('radio', { name: 'Bug' }).check()
+  assert.match(await page.locator('#prompt-message').innerText(), /what happened/)
+  await message.fill('  oops  ')
+  await email.fill('invalid')
+  await submit.click()
+  assert.ok(await page.locator('#message-error').isVisible())
+  assert.ok(await page.locator('#email-error').isVisible())
+  assert.equal(notes.length, 0)
+  await message.fill('  My CSV file disappeared.  ')
+  await email.fill('writer@unit.example')
+  await submit.click()
+  assert.ok(await submit.isDisabled())
+  assert.ok(await message.isDisabled())
+  await form.evaluate(form => form.requestSubmit())
+  connection.resolve()
+  const error = page.locator('#send-error')
+  await error.waitFor()
+  assert.match(await error.innerText(), /connection/)
+  assert.match(await submit.innerText(), /Try again/)
+  assert.equal(notes.length, 1)
+  assert.match(notes[0].id, /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/)
+  assert.deepEqual(notes[0], {
+    type: 'bug', source: 'demo', message: 'My CSV file disappeared.', email: 'writer@unit.example', website: '', id: notes[0].id,
+  })
+  result = 'slowdown'
+  await submit.click()
+  await page.getByText(/Too many messages/).waitFor()
+  assert.equal(await message.inputValue(), '  My CSV file disappeared.  ')
+  result = 'invalid'
+  await submit.click()
+  await page.getByText(/Your note is still here/).waitFor()
+  result = 'success'
+  await submit.click()
+  await page.locator('#reference').waitFor()
+  assert.equal(await page.locator('#reference').innerText(), reference)
+  assert.equal(await page.locator('#return').getAttribute('href'), '/demo/')
+  assert.deepEqual(notes, Array(4).fill(notes[0]))
+  await checkWidth(page)
+  await audit(page, 'feedback-sent')
+  await shot(page, 'feedback-sent')
+  await page.locator('#again').click()
+  assert.equal(await message.inputValue(), '')
+  assert.equal(await email.inputValue(), '')
+  assert.ok(await page.getByRole('radio', { name: 'Idea' }).isChecked())
+  channels = { email: null, whatsapp: null }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open('other')
+  assert.equal(await page.locator('.channels a:visible').count(), 1)
+  await page.getByRole('radio', { name: 'Praise' }).check()
+  await message.fill('Great')
+  await submit.click()
+  await page.locator('#reference').waitFor()
+  assert.equal(await page.locator('#return').getAttribute('href'), '/')
+  assert.notEqual(notes[4].id, notes[0].id)
+  assert.deepEqual(notes[4], {
+    type: 'praise', source: 'site', message: 'Great', email: '', website: '', id: notes[4].id,
+  })
+  await checkWidth(page)
+  channels = { email: 'feedback@unit.example?bcc=other@unit.example', whatsapp: 'https://wa.me.unit.example/12025550123' }
+  await open('site')
+  assert.equal(await page.locator('.channels a:visible').count(), 1)
+  await page.getByRole('radio', { name: 'Other' }).check()
+  await message.fill('A'.repeat(4001))
+  assert.equal(await page.locator('#count').innerText(), '4,000 / 4,000')
+  assert.equal((await message.inputValue()).length, 4000)
+  await page.close()
+}
 try {
   browser = await chromium.launch({ channel: 'chrome', headless: true })
   console.log('Chrome', browser.version())
@@ -62,9 +180,13 @@ try {
   const home = await page.goto(origin)
   assert.equal(home.status(), 200)
   assert.match(home.headers()['content-security-policy'], /frame-ancestors 'none'/)
+  assert.match(home.headers()['content-security-policy'], /connect-src 'self'/)
+  assert.doesNotMatch(home.headers()['content-security-policy'], /unsafe-inline/)
   await page.evaluate(() => document.fonts.ready)
   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://heardoften.com/')
   assert.ok(await page.locator('a[href="https://github.com/abhigop/heardoften"]').count() >= 2)
+  assert.equal(await page.locator('.hero .actions a').first().getAttribute('href'), '/demo/')
+  assert.ok(await page.locator('a[href="/feedback/"]').count() >= 3)
   const broken = await page.locator('a[href^="#"]').evaluateAll(as => as.map(a => a.hash).filter(h => !document.querySelector(h)))
   assert.deepEqual(broken, [])
   if (process.argv.includes('--social')) {
@@ -90,9 +212,11 @@ try {
     await cover.screenshot({ path: path('public/assets/social.png') })
     await cover.close()
   }
-  for (const width of [320, 360, 390, 430, 640, 768, 880, 881, 949, 1024, 1190, 1280, 1440, 1680]) {
+  for (const width of [320, 360, 390, 430, 640, 768, 880, 881, 949, 961, 1001, 1024, 1190, 1280, 1440, 1680]) {
     await page.setViewportSize({ width, height: 960 })
     await checkWidth(page)
+    const navHeight = await page.locator('.nav .button').evaluate(el => el.offsetHeight)
+    assert.ok(navHeight <= 42, 'Header button wraps at ' + width)
     if ([320, 390, 881, 1024, 1280, 1440].includes(width)) await shot(page, 'hero-' + width)
     if ([390,1440].includes(width)) await shot(page, 'full-' + width, { fullPage: true })
   }
@@ -142,6 +266,8 @@ try {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.locator('.menu').click()
     assert.ok(await page.locator('#links').isVisible())
+    assert.ok(await page.locator('#links a[href="/feedback/"]').isVisible())
+    assert.ok(await page.locator('.nav > a[href="/demo/"]').isVisible())
     await page.getByText('AI controls', { exact: true }).click()
     assert.equal(await page.locator('#links').isVisible(), false)
     await page.locator('#sources summary').click()
@@ -159,14 +285,19 @@ try {
     assert.equal(await noJS.locator('figure:visible').count(), 4)
     assert.ok(await noJS.locator('#links').isVisible())
     await checkWidth(noJS)
+    await noJS.goto(origin + '/feedback/')
+    assert.ok(await noJS.locator('noscript p').isVisible())
+    assert.ok(await noJS.locator('#note').isHidden())
+    await checkWidth(noJS)
     await noJS.close()
+    await checkFeedback(ctx)
     const missing = await page.goto(origin + '/not-found')
     assert.equal(missing.status(), 404)
     await checkWidth(page)
     assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex')
     for (const file of ['favicon.svg','sitemap.xml','robots.txt','assets/social.png']) assert.equal((await page.request.get(origin + '/' + file)).status(), 200)
     assert.deepEqual(errors, [])
-    console.log('Responsive layouts, 16 report combinations, 3 policies, 4 screenshots, navigation, clipboard, no JS, 404 and axe checks passed.')
+    console.log('Responsive layouts, 16 report combinations, 3 policies, 4 screenshots, navigation, clipboard, feedback, retries, contact links, no JS, 404 and axe checks passed.')
   }
 } finally {
   await browser?.close()

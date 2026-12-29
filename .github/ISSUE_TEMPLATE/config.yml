@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Share feedback privately
+    url: https://heardoften.com/feedback/
+    about: Send ideas, problems or praise to the maintainer without publishing a GitHub issue.
+  - name: Report a security vulnerability
+    url: https://github.com/abhigop/heardoften/security/policy
+    about: Follow the private reporting instructions. Do not post credentials or customer data.

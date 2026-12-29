@@ -1,5 +1,6 @@
 import { useState, useRef, useMemo, useEffect, useCallback } from 'react'
 import { createRoot } from 'react-dom/client'
+import { webDemo } from './web-demo.js'
 import {
   LayoutDashboard,
   Search,
@@ -120,7 +121,7 @@ const settings = [
 ]
 const titles = Object.fromEntries([...menu, ...collect, ...settings].map(([k, t]) => [k, t]))
 const readRoute = () => {
-  const [path, query] = location.hash.slice(1).split('?')
+  const [path, query] = (webDemo ? webDemo.route() : location.hash).slice(1).split('?')
   const [, page, id] = path.split('/')
   const params = new URLSearchParams(query)
   const filters = {}
@@ -152,6 +153,7 @@ const readRoute = () => {
     else if (key === 'archived') filters.archived = true
     else if (Object.hasOwn(fields, key)) filters[key] = params.getAll(key)
   }
+  if (webDemo && webDemo.blocked.has(page)) return { page: 'overview', filters: {} }
   if (page === 'invite') return { page: 'overview', token: id, filters: {} }
   const detail =
     params.get('detail')?.split('/') || ((page === 'themes' || page === 'feedback') && id ? [page, id] : null)
@@ -168,25 +170,28 @@ function Sidebar({ expanded, toggle, collapsed, collapse }) {
   const { auth, user, views, feedback, page, filters, go, show, edit, admin, aiCount } = useApp()
   const workCount = workQueues(useApp()).count
   const unreviewed = feedback.filter((f) => !f.reviewed).length
-  const nav = ([key, label, Icon]) => (
-    <button
-      key={key}
-      title={label}
-      aria-current={page === key && !filters.view ? 'page' : undefined}
-      data-page={key}
-      className={'navitem ' + (page === key && !filters.view ? 'current' : '')}
-      onClick={() => {
-        toggle(false)
-        key === 'help' ? show('help') : go(key)
-      }}
-    >
-      <Icon />
-      <span>{label}</span>
-      {key === 'ai-review' && aiCount > 0 && <small title="Requests needing attention">{aiCount}</small>}
-      {key === 'work' && workCount > 0 && <small title="Updates and overdue follow-ups">{workCount}</small>}
-      {key === 'feedback' && !!unreviewed && <small title={unreviewed + ' need review'}>{unreviewed}</small>}
-    </button>
-  )
+  const nav = ([key, label, Icon]) =>
+    webDemo?.blocked.has(key) ? null : (
+      <button
+        key={key}
+        title={label}
+        aria-current={page === key && !filters.view ? 'page' : undefined}
+        data-page={key}
+        className={'navitem ' + (page === key && !filters.view ? 'current' : '')}
+        onClick={() => {
+          toggle(false)
+          key === 'help' ? show('help') : go(key)
+        }}
+      >
+        <Icon />
+        <span>{label}</span>
+        {key === 'ai-review' && aiCount > 0 && <small title="Requests needing attention">{aiCount}</small>}
+        {key === 'work' && workCount > 0 && <small title="Updates and overdue follow-ups">{workCount}</small>}
+        {key === 'feedback' && !!unreviewed && (
+          <small title={unreviewed + ' need review'}>{unreviewed}</small>
+        )}
+      </button>
+    )
   return (
     <>
       {expanded && <button className="scrim" onClick={() => toggle(false)} aria-label="Close sidebar" />}
@@ -217,10 +222,12 @@ function Sidebar({ expanded, toggle, collapsed, collapse }) {
         </button>
         <div className="navscroll">
           <nav aria-label="Workspace">{menu.filter(([key]) => key !== 'ai-review' || edit).map(nav)}</nav>
-          <nav aria-label="Collect" className="collect-nav">
-            <div className="nav-label">Collect</div>
-            {collect.map(nav)}
-          </nav>
+          {!webDemo && (
+            <nav aria-label="Collect" className="collect-nav">
+              <div className="nav-label">Collect</div>
+              {collect.map(nav)}
+            </nav>
+          )}
           <div className="saved">
             <div className="savedhead">
               <span>Saved views</span>
@@ -264,10 +271,10 @@ function Sidebar({ expanded, toggle, collapsed, collapse }) {
         </nav>
         <button
           className="profile"
-          title="Your account"
+          title={webDemo ? 'About this demo' : 'Your account'}
           onClick={() => {
             toggle(false)
-            show('account')
+            show(webDemo ? 'help' : 'account')
           }}
         >
           <Avatar name={user.name} size={35} />
@@ -312,8 +319,13 @@ function HeardOften() {
   const edit = user?.role !== 'viewer',
     admin = user?.role === 'admin'
   const go = (page, filters = {}, detail, replace = false) => {
+    if (webDemo?.blocked.has(page)) {
+      toggle(false)
+      return show('help', { feature: titles[page] })
+    }
     const hash = href(page, filters, detail)
-    if (location.hash !== hash) history[replace ? 'replaceState' : 'pushState'](null, '', hash)
+    if (webDemo) webDemo.navigate(hash, replace)
+    else if (location.hash !== hash) history[replace ? 'replaceState' : 'pushState'](null, '', hash)
     routeTo(readRoute())
     toggle(false)
     if (!replace && !detail) window.scrollTo({ top: 0, behavior: 'instant' })
@@ -541,6 +553,7 @@ function HeardOften() {
           <IconBtn label="Search" icon={Search} onClick={() => show('search')} />
         </div>
         <main>
+          {webDemo && <webDemo.Bar />}
           <div className="wrap" data-screen={page}>
             <ErrorBox error={error} />
             <Page key={page} />
@@ -561,6 +574,7 @@ function HeardOften() {
   )
 }
 function publicRoute() {
+  if (webDemo) return ''
   const match = location.hash.match(/^#\/(portal|survey|reset)\/([^/?]*)/)
   return match ? match[1] + '/' + match[2] : ''
 }

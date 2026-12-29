@@ -1,0 +1,12 @@
+{
+  "name": "heardoften-inbound",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test ../inbound.test.js"
+  },
+  "dependencies": {
+    "htmlparser2": "12.0.0",
+    "postal-mime": "4.3.1"
+  }
+}

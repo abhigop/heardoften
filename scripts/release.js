@@ -9,6 +9,7 @@ const names = [
   '.gitattributes',
   '.github/ISSUE_TEMPLATE/bug.yml',
   '.github/ISSUE_TEMPLATE/feature.yml',
+  '.github/ISSUE_TEMPLATE/config.yml',
   '.github/pull_request_template.md',
   '.github/workflows/ci.yml',
   'CONTRIBUTING.md',
@@ -39,6 +40,8 @@ for (const root of [
   'semantic',
 ]) {
   for (const f of readdirSync(root, { withFileTypes: true })) {
+    // The marketing site has separate dependencies and is built from a full checkout.
+    if (root === 'scripts' && f.name === 'build-web-demo.js') continue
     if (f.isFile() && /^[a-zA-Z0-9._-]+\.(js|jsx|css|md|html|svg|json)$/.test(f.name))
       names.push(root + '/' + f.name)
   }

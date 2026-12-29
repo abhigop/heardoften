@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f7fc" />
+    <meta name="robots" content="noindex" />
+    <title>Try Heard Often · Interactive demo</title>
+    <link rel="icon" type="image/svg+xml" href="/demo/heardoften.svg" />
+    <link rel="stylesheet" href="/demo/app.css" />
+  </head>
+  <body>
+    <div id="root">
+      <section class="demo-loading">
+        <img src="/demo/heardoften.svg" width="46" height="46" alt="" />
+        <h1>Heard Often</h1>
+        <p role="status" id="startup">Preparing your private demo…</p>
+        <p role="alert" id="launch-error" hidden>
+          We couldn’t load the demo. Check your connection and enable WebAssembly, then
+          <a href="/demo/">try again</a>.
+        </p>
+        <noscript>This interactive demo requires JavaScript.</noscript>
+        <a href="/">Back to the website</a>
+      </section>
+    </div>
+    <script type="module" src="/demo/app.js"></script>
+  </body>
+</html>

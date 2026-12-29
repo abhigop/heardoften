@@ -1,0 +1,9 @@
+{
+  "name": "heardoften-web-demo",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@noble/hashes": "2.5.1",
+    "sql.js": "1.17.0"
+  }
+}

@@ -262,7 +262,7 @@ const pickQuote = (record, intent) =>
     text: evidenceQuote(record, intent.terms, intent.phrases),
   }
 
-async function research(scope, user, body, semantic, now) {
+export async function research(scope, user, body, semantic, now) {
   const question = clean(body.question, 500, true, 'Question')
   const filters = scopeFilters(body.filters)
   const cal = calendar(clean(body.timeZone, 80), now)

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { webDemo } from './web-demo.js'
 import {
   Plus,
   Layers,
@@ -408,7 +409,7 @@ export function ThemeDetail({ item: t, onClose }) {
                 Merge into…
               </Option>
             )}
-            {edit && (
+            {edit && !webDemo && (
               <Option icon={MessagesSquare} onClick={() => go('collect', { publish: t.id })}>
                 Publish to portal
               </Option>

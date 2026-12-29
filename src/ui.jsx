@@ -59,6 +59,7 @@ import {
   Copy,
 } from 'lucide-react'
 import { keyText } from '../shared/model.js'
+import { webDemo } from './web-demo.js'
 export const AppContext = createContext(null)
 export const useApp = () => useContext(AppContext)
 export const fmt = (n) => Number(n).toLocaleString('en-US')
@@ -113,6 +114,7 @@ export function useJob() {
   return { busy, error, run, setError }
 }
 export async function api(url, body, method = body === undefined ? 'GET' : 'POST') {
+  if (webDemo) return webDemo.api(url, body, method)
   let res
   try {
     res = await fetch('/api' + url, {
@@ -127,10 +129,11 @@ export async function api(url, body, method = body === undefined ? 'GET' : 'POST
   if (!res.ok) throw Object.assign(Error(data.error || 'Request failed.'), { status: res.status })
   return data
 }
+export const logoPath = () => (webDemo ? '/demo/heardoften.svg' : '/heardoften.svg')
 export function Logo() {
   return (
     <span className="brand">
-      <img src="/heardoften.svg" alt="" />
+      <img src={logoPath()} alt="" />
       Heard Often
     </span>
   )
@@ -162,13 +165,14 @@ export function IconBtn({ icon: Icon, label, className = '', ...props }) {
 export function CopyButton({ value, children = 'Copy', kind = '' }) {
   const [done, setDone] = useState(false)
   const { toast } = useApp()
+  if (webDemo && value?.startsWith(location.origin + '/')) return null
   return (
     <Btn
       kind={kind}
       icon={done ? CheckCheck : Copy}
       onClick={async () => {
         try {
-          await navigator.clipboard.writeText(value)
+          await navigator.clipboard.writeText(webDemo ? webDemo.localCopy(value) : value)
           setDone(true)
           setTimeout(() => setDone(false), 1600)
         } catch {
@@ -228,6 +232,7 @@ export function Select({ options, empty, ...props }) {
   )
 }
 export function readPreference(key) {
+  if (webDemo) return webDemo.preferences.get(key)
   try {
     return localStorage.getItem(key)
   } catch {
@@ -235,6 +240,7 @@ export function readPreference(key) {
   }
 }
 export function savePreference(key, value) {
+  if (webDemo) return webDemo.preferences.set(key, value)
   try {
     localStorage.setItem(key, value)
   } catch {

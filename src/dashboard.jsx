@@ -1,5 +1,6 @@
 import { comparisonRange } from '../shared/windows.js'
 import { useId, useState } from 'react'
+import { webDemo } from './web-demo.js'
 import {
   ChevronDown,
   ArrowUpRight,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react'
 import {
   Header,
+  logoPath,
   IconBtn,
   Panel,
   MoreLink,
@@ -266,7 +268,7 @@ function Graph({ data, before, step, onDay, metric, partial, today }) {
   )
 }
 function Volume({ rows, prev, range, lastRange, days, drill, partial: today }) {
-  const [granularity, set] = useState('Daily')
+  const [granularity, set] = useState(webDemo ? 'Weekly' : 'Daily')
   const weekly = days > 7 && (granularity === 'Weekly' || days > 90)
   const step = weekly ? 7 : 1
   const partial = today || (weekly && days % 7 !== 0)
@@ -760,7 +762,7 @@ export function Overview() {
         <>
           <section className="start welcome-start">
             <SignalArt />
-            <img src="/heardoften.svg" alt="" />
+            <img src={logoPath()} alt="" />
             <h2>Bring your first customer voices into Heard Often</h2>
             <p>Capture a conversation or connect a source. Related reports will appear together in Themes.</p>
             <div className="actions">

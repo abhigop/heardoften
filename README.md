@@ -6,7 +6,11 @@
 
 ![Heard Often overview showing the rise in reports of slow dashboards, a volume chart, sentiment and sources. All data is fictional.](docs/overview.png)
 
-For example, three reports about slow dashboards can become one issue. See which customers are affected, inspect each original quote and give the issue an owner. The public website uses fictional examples. Your team runs its own workspace on a private server.
+For example, three reports about slow dashboards can become one issue. See which customers are affected, inspect each original quote and give the issue an owner.
+
+**[Try it in your browser](https://heardoften.com/demo/)** with fictional data. No installation or account needed. Add a sample report, review the matching theme and change its status. Reload to start over. Keep real customer data in your private workspace.
+
+**[Send feedback privately](https://heardoften.com/feedback/)** or [report a public issue](https://github.com/abhigop/heardoften/issues/new/choose). To run your own site, demo and private feedback inbox, see the [website guide](https://github.com/abhigop/heardoften/tree/main/website).
 
 ## Try it locally
 

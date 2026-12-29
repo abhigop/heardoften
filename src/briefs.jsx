@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { webDemo } from './web-demo.js'
 import {
   Archive,
   ArchiveRestore,
@@ -16,6 +17,7 @@ import {
 import {
   Btn,
   CopyButton,
+  logoPath,
   Empty,
   ErrorBox,
   Field,
@@ -59,7 +61,7 @@ function BriefPicker({ list, onClose, select }) {
   const [archive, set] = useState(false)
   const visible = list?.filter((b) => !!b.archived === archive)
   return (
-    <Modal title="Team briefs" onClose={onClose}>
+    <Modal title={webDemo ? 'Demo briefs' : 'Team briefs'} onClose={onClose}>
       <div className="formbody">
         <div className="row">
           <span className="grow">Only visible to this workspace</span>
@@ -156,7 +158,7 @@ function Report({ report: r, select, choose, locked, inspect }) {
     <article className="br-paper">
       <header>
         <div className="br-brand">
-          <img width="24" height="24" src="/heardoften.svg" alt="" />
+          <img width="24" height="24" src={logoPath()} alt="" />
           Heard Often{' '}
           <span>
             {' '}
@@ -352,7 +354,7 @@ export function Briefs() {
     const saved = await save(
       '/briefs',
       { ...params, version: revision, title: report.title, note, quotes },
-      'Saved for your team',
+      webDemo ? 'Saved in this demo tab' : 'Saved for your team',
     )
     navigate(saved.id)
   }
@@ -369,7 +371,7 @@ export function Briefs() {
             })
           }
         >
-          Team briefs
+          {webDemo ? 'Demo briefs' : 'Team briefs'}
         </Btn>
         {id && (
           <Btn icon={Plus} onClick={() => navigate()}>
@@ -485,8 +487,11 @@ export function Briefs() {
               />
             </Field>
             <p className="br-fine">
-              <LockKeyhole size={14} /> For your team only. Review quotes for sensitive information before
-              saving or printing. Changing the scope resets quotes.
+              <LockKeyhole size={14} />{' '}
+              {webDemo
+                ? 'Saved only in this tab until you reload.'
+                : 'For your team only. Review quotes for sensitive information before saving or printing.'}{' '}
+              Changing the scope resets quotes.
             </p>
           </aside>
         )}

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <title>Feedback inbox · Heard Often</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/inbox/inbox.css">
+  <script type="module" src="/inbox/inbox.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="M9 4H5Q3 4 3 6v12q0 2 2 2h4m1-8h11m-5-5 5 5-5 5"/></symbol>
+    <symbol id="refresh-icon" viewBox="0 0 24 24"><path d="M20 9a8.5 8.5 0 0 0-15-2L3 10m0-6v6h6M4 15a8.5 8.5 0 0 0 15 2l2-3m0 6v-6h-6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="all" viewBox="0 0 24 24"><path d="m2 14 4-10h12l4 10v6H2zm0 0h6l2 3h4l2-3h6"/></symbol>
+    <symbol id="website" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="email" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="whatsapp" viewBox="0 0 24 24"><path d="M7 20a9.5 9.5 0 1 0-3-3L3 21Z"/><path d="M9 7 8 8c-1 3 5 9 8 8l1-1-3-2-1 1-3-3 1-1Z"/></symbol>
+    <symbol id="back-icon" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M13 4h7v7M20 4 9 15m1-10H4v15h15v-6"/></symbol>
+  </svg>
+  <header>
+    <a class="brand" href="/" aria-label="Heard Often home"><img src="/favicon.svg" width="32" height="32" alt="">Heard Often</a>
+    <span class="access"><svg aria-hidden="true"><use href="#lock"/></svg>Owner access</span>
+    <button id="logout" class="quiet" hidden><svg aria-hidden="true"><use href="#exit"/></svg>Sign out</button>
+  </header>
+  <main>
+    <section id="gate" aria-labelledby="welcome">
+      <div class="intro">
+        <h1 id="welcome">Feedback inbox</h1>
+        <p>Review what people send to Heard Often across the website, GitHub, WhatsApp and email.</p>
+        <form id="login" autocomplete="off">
+          <label for="token">Owner token</label>
+          <input id="token" type="password" required maxlength="512" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="token-hint">
+          <p id="token-hint">Use the token from your operator’s private setup file. Refreshing or leaving this page signs you out.</p>
+          <button class="primary" id="unlock" type="submit" disabled>Open inbox</button>
+          <p id="login-error" role="alert"></p>
+          <noscript>Enable JavaScript to sign in to this private inbox.</noscript>
+        </form>
+        <p class="visitor">Want to share an idea? <a href="/feedback/">Give feedback</a></p>
+      </div>
+    </section>
+    <section id="workspace" hidden aria-labelledby="title">
+      <div class="heading">
+        <h1 id="title" tabindex="-1">Feedback inbox</h1>
+        <div class="tools">
+          <button id="refresh"><svg aria-hidden="true"><use href="#refresh-icon"/></svg>Refresh</button>
+          <button id="export" class="primary"><svg aria-hidden="true"><use href="#download"/></svg>Export CSV</button>
+        </div>
+      </div>
+      <div class="channels" id="channels" role="group" aria-label="Feedback channels"></div>
+      <p id="channel-note" role="status"></p>
+      <div class="filters" role="search" aria-label="Filter reports">
+        <label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input type="search" id="query" aria-label="Search feedback" placeholder="Search by text, name or ID" maxlength="200" autocomplete="off"></label>
+        <select id="filter-status" aria-label="Filter by status"><option value="">All statuses</option></select>
+        <select id="filter-type" aria-label="Filter by type"><option value="">All types</option></select>
+      </div>
+      <div class="summary">
+        <p id="totals" role="status"></p>
+        <button id="clear" class="quiet" hidden>Clear filters</button>
+      </div>
+      <p id="problem" role="alert"></p>
+      <p id="notice" role="status"></p>
+      <div class="columns">
+        <section id="index" aria-label="Report list">
+          <ul id="reports"></ul>
+          <button id="more" hidden>Load more</button>
+        </section>
+        <section id="detail" aria-label="Selected report" hidden>
+          <button id="back" class="quiet"><svg aria-hidden="true"><use href="#back-icon"/></svg>Back to reports</button>
+          <div id="reader"></div>
+          <form id="triage">
+            <label for="status">Review status</label>
+            <div class="status-controls">
+              <select id="status"></select>
+              <button class="primary" id="save">Save status</button>
+            </div>
+            <p>Only the inbox changes. No message is sent.</p>
+            <p id="update-error" role="alert"></p>
+          </form>
+        </section>
+        <section id="empty" hidden>
+          <svg aria-hidden="true"><use href="#all"/></svg>
+          <h2 id="empty-title"></h2>
+          <p id="empty-text"></p>
+          <a href="/feedback/" id="form-link" target="_blank" rel="noopener noreferrer">Open feedback form <svg aria-hidden="true"><use href="#external"/></svg></a>
+        </section>
+      </div>
+    </section>
+  </main>
+  <dialog id="download-dialog" aria-labelledby="export-title">
+    <button aria-label="Close export" class="quiet" id="dismiss"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="export-title">Export to Heard Often</h2>
+    <p id="export-count"></p>
+    <label class="contacts"><input type="checkbox" id="include-contacts">Include author and contact fields</label>
+    <p>Messages can contain personal details. Keep the files private and only import them into a trusted workspace.</p>
+    <div id="files"></div>
+    <details>
+      <summary>How to import these reports</summary>
+      <ol>
+        <li>In your private workspace, open <b>Feedback</b>. In <b>Feedback actions</b> (…), choose <b>Import CSV</b>.</li>
+        <li>Choose a file and check the column matches. Leave <b>externalId</b> mapped so repeat imports skip existing reports.</li>
+        <li>Select <b>Import feedback</b>. Repeat for each file.</li>
+      </ol>
+    </details>
+  </dialog>
+</body>
+</html>
