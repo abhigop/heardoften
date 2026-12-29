@@ -378,7 +378,7 @@ export function SearchAll({ onClose }) {
     ['Themes', Layers, () => go('themes'), 'requests'],
     ...(edit ? [['Discover themes', FolderOpen, () => show('discover'), 'related feedback']] : []),
     ['Overview', LayoutDashboard, () => go('overview'), 'home dashboard'],
-    ['Ask Sonora', MessageCircleQuestion, () => go('ask'), 'analysis questions research ai'],
+    ['Ask Heard Often', MessageCircleQuestion, () => go('ask'), 'analysis questions research ai'],
     ['Routing', Workflow, () => go('routing'), 'rules custom categories product areas'],
     ['Team', UsersRound, () => go('team'), 'invite access'],
     [
@@ -437,7 +437,7 @@ export function SearchAll({ onClose }) {
   if (query)
     add(
       'Research',
-      'Ask Sonora about “' + query + '”',
+      'Ask Heard Often about “' + query + '”',
       <MessageCircleQuestion />,
       () => go('ask', { q: query }),
       'Local',

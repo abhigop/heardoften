@@ -95,7 +95,7 @@ export function Contact({ item, onClose }) {
           {item.email && <span>{item.email}</span>}
         </div>
         <p className="muted">
-          Check the details and send through your usual channel. Sonora never sends or stores this draft.
+          Check the details and send through your usual channel. Heard Often never sends or stores this draft.
         </p>
         <div className="contact-log">
           <Field label="Contact method">

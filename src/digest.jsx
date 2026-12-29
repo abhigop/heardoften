@@ -206,7 +206,7 @@ export function WeeklyDigest({ tabs }) {
                   </p>
                 )}
                 <details className="digest-rules">
-                  <summary>How Sonora flags issues</summary>
+                  <summary>How Heard Often flags issues</summary>
                   <p>
                     A theme needs at least three additional problem reports and 40% growth if it already had
                     some. More identified customers must have reported the problem, with at least two this

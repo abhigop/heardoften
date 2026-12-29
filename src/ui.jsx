@@ -121,7 +121,7 @@ export async function api(url, body, method = body === undefined ? 'GET' : 'POST
       headers: { 'Content-Type': 'application/json' },
     })
   } catch {
-    throw Error('Cannot reach Sonora. Check your connection and retry.')
+    throw Error('Cannot reach Heard Often. Check your connection and retry.')
   }
   const data = await res.json().catch(() => ({ error: 'The server sent an invalid response.' }))
   if (!res.ok) throw Object.assign(Error(data.error || 'Request failed.'), { status: res.status })
@@ -130,8 +130,8 @@ export async function api(url, body, method = body === undefined ? 'GET' : 'POST
 export function Logo() {
   return (
     <span className="brand">
-      <img src="/sonora.svg" alt="" />
-      Sonora
+      <img src="/heardoften.svg" alt="" />
+      Heard Often
     </span>
   )
 }

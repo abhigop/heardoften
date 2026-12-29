@@ -992,8 +992,8 @@ function CustomerSession({ token }) {
           )}
         </div>
         <footer className="vp-footer">
-          <img src="/sonora.svg" width="17" height="17" alt="" />
-          Feedback powered by Sonora
+          <img src="/heardoften.svg" width="17" height="17" alt="" />
+          Feedback powered by Heard Often
         </footer>
       </div>
     </div>
@@ -1163,7 +1163,7 @@ function IdeaEditor({ data, initial, close, submit }) {
             ) : (
               <Field
                 label="Internal theme"
-                help="The theme, private notes and original reports stay inside Sonora."
+                help="The theme, private notes and original reports stay inside Heard Often."
               >
                 <Select
                   required
@@ -1434,7 +1434,7 @@ function ShareTools({ portal }) {
   const snippet =
     '<script defer src="' +
     location.origin +
-    '/sonora-widget.js" data-portal="' +
+    '/heardoften-widget.js" data-portal="' +
     portal.token +
     '" data-mode="' +
     mode +

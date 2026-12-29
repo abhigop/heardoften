@@ -1,8 +1,14 @@
-# Run Sonora for a team
+# Run Heard Often for a team
 
-Sonora runs as one Node.js 24 process with one SQLite database on persistent local storage. It is designed for a small or medium team sharing one workspace. **Every member can read the full feedback dataset**, including customer details. Roles control editing and administration. Use separate deployments, hostnames, volumes and keys for independent teams.
+Heard Often runs as one Node.js 24 process with one SQLite database on persistent local storage. It is designed for a small or medium team sharing one workspace. **Every member can read the full feedback dataset**, including customer details. Roles control editing and administration. Use separate deployments, hostnames, volumes and keys for independent teams.
 
 Run a single instance. SQLite writes and source polling are coordinated within that process. The browser loads the workspace and then requests changes. Test response times, memory, disk use and backup duration with representative data before expanding access. There is no published capacity benchmark, horizontal failover or tenant isolation.
+
+## Upgrading from Sonora 2.x
+
+Heard Often is the new name for Sonora. Take and verify a backup first. Stop the previous process, use the same data directory and key, then start a single instance of the new release. Existing installations keep the database filename `sonora.sqlite`, the Compose project name `sonora`, the mount path `/var/lib/sonora` and the previous health identifier. Preserve any custom Compose project name you previously set. If you see an unexpected setup screen, check the data mount before proceeding.
+
+Use `HEARDOFTEN_` for new configuration. Legacy `SONORA_` settings still work. A new setting takes priority if both are present. Keep the original encryption key. A conflicting key stops startup. Existing `/sonora-widget.js` embeds still work.
 
 ## Deploy behind a private HTTPS proxy
 
@@ -19,7 +25,7 @@ The examples use a Linux host, Docker Engine 28 or newer, Compose v2 and a proxy
    }
    ```
 
-3. Set `PUBLIC_ORIGIN` to the exact HTTPS origin without a trailing slash or path. Include a nonstandard HTTPS port when applicable. The server checks this value and enables secure cookies. Put this nonsecret setting in a protected local `.env` file for subsequent Compose commands, or export it in each shell. Set `SONORA_PORT` to change the host loopback port and update the proxy upstream to match.
+3. Set `PUBLIC_ORIGIN` to the exact HTTPS origin without a trailing slash or path. Include a nonstandard HTTPS port when applicable. The server checks this value and enables secure cookies. Put this nonsecret setting in a protected local `.env` file for subsequent Compose commands, or export it in each shell. Set `HEARDOFTEN_PORT` to change the host loopback port and update the proxy upstream to match.
 
    ```sh
    export PUBLIC_ORIGIN=https://feedback.corp.example
@@ -31,17 +37,17 @@ The examples use a Linux host, Docker Engine 28 or newer, Compose v2 and a proxy
    curl --fail --silent --show-error "$PUBLIC_ORIGIN/api/health"
    ```
 
-   Check for `{"ok":true,"app":"sonora","demo":false}`. To check the app independently of the proxy, run `curl -fsS -H 'Host: feedback.corp.example' http://127.0.0.1:47839/api/health`. A 403 usually indicates a host mismatch. The image health check uses the same header.
+   Check for `{"ok":true,"app":"sonora","product":"Heard Often","demo":false}`. To check the app independently of the proxy, run `curl -fsS -H 'Host: feedback.corp.example' http://127.0.0.1:47839/api/health`. A 403 usually indicates a host mismatch. The image health check uses the same header.
 
 4. Only in a private operator terminal, run `docker compose exec app cat /var/lib/sonora/team/setup-token.txt`. Use that value once in the setup form over HTTPS, create the first admin and follow the [access guide](auth.md). Test a second account and a read-only role. Keep at least two trusted administrators with independent credentials. Configure [feedback sources](connectors.md) with the minimum required permissions and verify the first sync in the app.
 
 The container runs as the image's `node` user with a read-only root filesystem. The [named volume](https://docs.docker.com/engine/storage/volumes/) mounted at `/var/lib/sonora` persists across restarts and image updates. Keep the Compose project name stable. Changing it selects a different volume. An unexpected setup screen after an update is a reason to stop and check the volume before creating any users.
 
-The image includes local rule-based classification. The optional semantic model, its dependencies and its model files are outside the build context. Keep `SONORA_SEMANTIC` unset in this image.
+The image includes local rule-based classification. The optional semantic model, its dependencies and its model files are outside the build context. Keep `HEARDOFTEN_SEMANTIC` unset in this image.
 
 ### Allowing customer submissions
 
-A private proxy limits who can reach even a published portal. To accept external visitors on the same origin, separate customer routes from staff routes in your proxy policy. The public app needs GET access to the built HTML, JavaScript, CSS, icons and fonts, including `/sonora-widget.js` if you use the launcher. Fragments such as `#/portal/...` are interpreted by the browser. Allow only the intended JSON POST endpoints under `/api/portal/public/` and/or the survey endpoints `/api/survey/read` and `/api/survey/respond` to customers. Keep staff paths, invitation handling and management APIs behind your staff access policy. The authenticated ingestion endpoint `/api/v1/feedback` should be reachable by trusted senders only.
+A private proxy limits who can reach even a published portal. To accept external visitors on the same origin, separate customer routes from staff routes in your proxy policy. The public app needs GET access to the built HTML, JavaScript, CSS, icons and fonts, including `/heardoften-widget.js` if you use the launcher. Fragments such as `#/portal/...` are interpreted by the browser. Allow only the intended JSON POST endpoints under `/api/portal/public/` and/or the survey endpoints `/api/survey/read` and `/api/survey/respond` to customers. Keep staff paths, invitation handling and management APIs behind your staff access policy. The authenticated ingestion endpoint `/api/v1/feedback` should be reachable by trusted senders only.
 
 Test anonymous submission and workspace denial from outside the staff network. Apply per-client rate limits at the edge, retain the original Host, restrict body sizes and keep request bodies, credentials and private links out of logs. Configure your own consent and retention process before collecting personal information. Review [portal permissions](portal.md) and [survey settings](surveys.md) before publishing. The launcher loads a script from your deployment and opens a new tab.
 
@@ -54,7 +60,7 @@ Run as a dedicated unprivileged service account with write access to a private d
 ```sh
 npm ci
 npm run check
-export DATA_DIR=/srv/sonora/private
+export DATA_DIR=/srv/heardoften/private
 export PUBLIC_ORIGIN=https://feedback.corp.example
 HOST=127.0.0.1 PORT=47839 node server/main.js
 ```
@@ -67,10 +73,10 @@ Use a service manager to retain those environment variables, restart the process
 | --- | --- |
 | `DATA_DIR/team/sonora.sqlite` | Protect the database and WAL sidecars with host permissions and encrypted storage. Feedback and account data are readable by someone with access to the files. |
 | `DATA_DIR/team/encryption.key` | Keep an independent copy in a restricted, recoverable secret store. The app uses this 64-hex-character key for encrypted pull credentials. Losing it prevents recovery of those connections. |
-| `SONORA_KEY` | A secret manager may supply this instead of the key file. It takes precedence. Retain the exact key version used for each backup. Replacing the value alone cannot re-encrypt existing credentials. There is no automatic master-key rotation. |
+| `HEARDOFTEN_KEY` | A secret manager may supply this instead of the key file. It takes precedence. Retain the exact key version used for each backup. Replacing the value alone cannot re-encrypt existing credentials. There is no automatic master-key rotation. |
 | `DATA_DIR/team/setup-token.txt` | Bootstrap only. A secret manager may supply `SETUP_TOKEN` instead. After setup, this token cannot log in or reset passwords. |
 
-The default container generates its own files inside the private volume. Export the key once to a protected secret-store location, for example with `docker compose cp app:/var/lib/sonora/team/encryption.key /secure-key-store/sonora-v1.key` using a **new** path on a restricted mount. Restrict that copy to the recovery operator. Keep it separate from the database backups. Avoid embedding secrets in Dockerfiles, Compose configuration, command-line arguments or source control.
+The default container generates its own files inside the private volume. Export the key once to a protected secret-store location, for example with `docker compose cp app:/var/lib/sonora/team/encryption.key /secure-key-store/heardoften-v1.key` using a **new** path on a restricted mount. Restrict that copy to the recovery operator. Keep it separate from the database backups. Avoid embedding secrets in Dockerfiles, Compose configuration, command-line arguments or source control.
 
 Disable departing members, review admin roles and revoke outstanding invitations. Rotate intake keys in Sources and update every sender. Each rotation invalidates the old key immediately. For pull connectors, replace credentials for the same connection, test a sync and revoke the retired token upstream. Restrict outbound connectivity to the services you actually use. Apply per-client throttling at the proxy since the app sees the proxy IP.
 
@@ -107,7 +113,7 @@ For Compose, run the following in a private shell with sufficient free space. Th
 ```sh
 set -eu
 umask 077
-SAVE="$(mktemp -d "$HOME/sonora-snapshot.XXXXXXXX")"
+SAVE="$(mktemp -d "$HOME/heardoften-snapshot.XXXXXXXX")"
 FILE="/var/lib/sonora/backups/$(basename "$SAVE").sqlite"
 docker compose exec -T app node scripts/backup.js --out "$FILE" > "$SAVE/receipt.json"
 docker compose cp "app:$FILE" "$SAVE/snapshot.sqlite"
@@ -126,7 +132,7 @@ For native Node.js, set `SNAPSHOT`, `KEYFILE` and `EXPECTED` to the recovered fi
 ```sh
 set -eu
 umask 077
-RESTORED="$(mktemp -d "$HOME/sonora-recovery.XXXXXXXX")"
+RESTORED="$(mktemp -d "$HOME/heardoften-recovery.XXXXXXXX")"
 install -d -m 700 "$RESTORED/team"
 install -m 600 "$KEYFILE" "$RESTORED/team/encryption.key"
 node scripts/backup.js --verify "$SNAPSHOT" --sha256 "$EXPECTED"
@@ -138,8 +144,8 @@ For Compose, use a **new** project name, an unused host port and an operator-onl
 ```sh
 set -eu
 export PUBLIC_ORIGIN=https://recovery.corp.example
-export SONORA_PORT=47840
-export RECOVERY="sonora-recovery-$(date -u +%Y%m%d%H%M%S)"
+export HEARDOFTEN_PORT=47840
+export RECOVERY="heardoften-recovery-$(date -u +%Y%m%d%H%M%S)"
 docker compose -p "$RECOVERY" build app
 docker compose -p "$RECOVERY" run --rm --no-deps -T app \
   sh -ec 'umask 077; set -C; cat > /var/lib/sonora/team/encryption.key' < "$KEYFILE"
@@ -151,6 +157,6 @@ docker compose -p "$RECOVERY" up -d --no-build
 docker compose -p "$RECOVERY" ps
 ```
 
-For native recovery, point `DATA_DIR` at `$RESTORED` and start the matching release on an isolated operator-only origin. Ensure any environment override for `SONORA_KEY` matches the retained file.
+For native recovery, point `DATA_DIR` at `$RESTORED` and start the matching release on an isolated operator-only origin. Ensure any environment override for `HEARDOFTEN_KEY` matches the retained file.
 
 **Before reconnecting users**, compare counts, open representative evidence and check its theme history. The recovery copy expires sessions, closes outstanding invites and reset links, and pauses sources, ticket destinations, surveys and the customer portal. Review public content, any outstanding deliveries, receipt access and old campaign links before resuming each channel. Follow the [account recovery procedure](auth.md) for operator-assisted password changes. Passwords, roles, API-key hashes and source cursors reflect the backup date. Review suspended accounts and intervening password changes. Rotate old intake keys before resuming sources. Reconcile activity since the snapshot and have senders replay missing records with their original external IDs. Confirm a successful test import and stop the original instance before switching the proxy. A rollback cannot reconstruct changes made after the snapshot.

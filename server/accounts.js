@@ -54,7 +54,7 @@ function seedAccounts(s, members) {
           null,
           members,
         )
-        write(s, 'Sonora', { ...fields, sample: true })
+        write(s, 'Heard Often', { ...fields, sample: true })
       }
     }
     s.put('meta', { id: 'sampleAccounts', edition: 1 })

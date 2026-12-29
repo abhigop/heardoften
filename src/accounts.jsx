@@ -183,7 +183,7 @@ function ProfileForm({ profile, initialName, onClose, onSaved }) {
             </Field>
             {changedUnit && (
               <div className="notice full">
-                Enter the annual amount in {currency}. Sonora does not convert currencies.
+                Enter the annual amount in {currency}. Heard Often does not convert currencies.
               </div>
             )}
             <Field label="Renewal date">
@@ -331,7 +331,7 @@ function ImportCompanies({ onClose }) {
         </p>
         <div className="co-template">
           <a
-            download="sonora-companies.csv"
+            download="heardoften-companies.csv"
             href="data:text/csv;charset=utf-8,company%2Caliases%2Carr%2Ccurrency%2CrenewalDate%2CownerEmail%2CcrmUrl%0D%0A"
           >
             <FileDown size={15} />

@@ -160,7 +160,7 @@ export function accountFields(input, previous, members) {
   const arr = amount(get('arr', null), currency)
   if (previous?.arr == null && arr != null && !input.currency) invalid('Include a currency code with ARR.')
   if (previous?.arr != null && previous.currency !== currency && !Object.hasOwn(input, 'arr'))
-    invalid('Enter the ARR in the new currency. Sonora does not convert amounts.')
+    invalid('Enter the ARR in the new currency. Heard Often does not convert amounts.')
   const renewal = text(get('renewal', ''), 10, 'Renewal date')
   if (
     renewal &&

@@ -125,7 +125,7 @@ function Simulation() {
     <div className="ar-simulation">
       <FlaskConical size={17} />
       <span>
-        <b>Demo simulation.</b> No data leaves Sonora and no provider charges apply.
+        <b>Demo simulation.</b> No data leaves Heard Often and no provider charges apply.
       </span>
     </div>
   )
@@ -242,7 +242,7 @@ function Disclosure({ input, reasons }) {
       <h3>Data to share</h3>
       <p>
         Check the exact request below. Masking can miss sensitive details. Dismiss this request if anything
-        should stay in Sonora.
+        should stay in Heard Often.
       </p>
       {!!reasons?.length && <p className="ar-support">{reasons.join(' · ')}</p>}
       <div className="ar-payload">

@@ -209,7 +209,7 @@ try {
     const download = admin.waitForEvent('download')
     await click(admin, 'Download PNG')
     const code = await download
-    assert.equal(code.suggestedFilename(), 'sonora-survey.png')
+    assert.equal(code.suggestedFilename(), 'heardoften-survey.png')
     assert.equal(await code.failure(), null)
     await admin.keyboard.press('Escape')
     const guest = await open(url, true)

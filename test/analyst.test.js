@@ -560,7 +560,7 @@ test('triage preserves the full submitted comment and privacy markers, including
   assert.doesNotMatch(JSON.stringify(revised.input), /Lex|RegionWest/i)
   await assert.rejects(triageRun(post, first), { status: 409 })
   const result = await triageRun(post, revised)
-  assert.equal(sent.response_format.json_schema.name, 'sonora_triage')
+  assert.equal(sent.response_format.json_schema.name, 'heardoften_triage')
   assert.deepEqual(JSON.parse(sent.messages[1].content), revised.input)
   assert.equal(result.draft.translation, '[name] [hidden] ' + translation)
 })

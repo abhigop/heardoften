@@ -1,18 +1,18 @@
 # Team access
 
-Each Sonora database contains one shared workspace. Every member can read its feedback, including customer identities and any sensitive details in the text. Use separate deployments and separate databases for teams that must keep their evidence private.
+Each Heard Often database contains one shared workspace. Every member can read its feedback, including customer identities and any sensitive details in the text. Use separate deployments and separate databases for teams that must keep their evidence private.
 
 ## Start a team
 
 1. Follow the [server setup guide](../README.md) for team mode. Run `npm run build` and `npm start` from the app directory. Local team setup defaults to [127.0.0.1 on port 47839](http://127.0.0.1:47839). To share with a team, serve the app and API together behind HTTPS, preserve the external `Host` header and set `PUBLIC_ORIGIN` to the exact HTTPS origin with no trailing slash. Keep the database, backups and secrets outside the web root.
 2. Read the one-time setup token from the private file shown in the server console. Its default location is `data/team/setup-token.txt`, or `<DATA_DIR>/team/setup-token.txt` on configured storage. Alternatively, supply `SETUP_TOKEN` through your secret manager. Use a random value with at least 16 characters. For example, generate one on a trusted machine with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`.
 3. Open the app and enter the token, workspace name, your name, email and a unique password. The first account becomes an administrator. The setup endpoint closes once the workspace exists. Keep the team database on persistent storage. A fresh database requires new setup.
-4. Invite each teammate at their own email address. Copy the generated link and send it to the intended person over a private channel. Sonora sends no email. Anyone with an unused link can claim that identity and its role. Verify the recipient before sharing an administrator link.
+4. Invite each teammate at their own email address. Copy the generated link and send it to the intended person over a private channel. Heard Often sends no email. Anyone with an unused link can claim that identity and its role. Verify the recipient before sharing an administrator link.
 5. Keep a second trusted administrator and store credentials in a password manager. This version supports password changes while signed in with the current password. It has no self-service password recovery, MFA or SSO. The setup token cannot reset accounts.
 
 ### Operator-assisted recovery
 
-Verify the account owner using an independent trusted channel. From the Sonora directory under the service account, use the same `DATA_DIR` and `PUBLIC_ORIGIN` as the running service, plus `PORT` for loopback. Then run the command below with that member's verified email.
+Verify the account owner using an independent trusted channel. From the Heard Often directory under the service account, use the same `DATA_DIR` and `PUBLIC_ORIGIN` as the running service, plus `PORT` for loopback. Then run the command below with that member's verified email.
 
 ```sh
 npm run recover -- member@example.org

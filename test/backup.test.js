@@ -26,10 +26,10 @@ const sha = (filename) => createHash('sha256').update(readFileSync(filename)).di
 const dbPath = (root) => join(root, 'team', 'sonora.sqlite')
 
 function temporary(t) {
-  const root = mkdtempSync(join(resolve(tmpdir()), 'sonora-backup-test-'))
+  const root = mkdtempSync(join(resolve(tmpdir()), 'heardoften-backup-test-'))
   t.after(() => {
     assert.equal(dirname(root), resolve(tmpdir()))
-    assert.ok(basename(root).startsWith('sonora-backup-test-'))
+    assert.ok(basename(root).startsWith('heardoften-backup-test-'))
     rmSync(root, { recursive: true, force: true, maxRetries: 3 })
   })
   mkdirSync(join(root, 'team'))
@@ -42,7 +42,7 @@ function cli(root, args, { key = '', error } = {}) {
     windowsHide: true,
     encoding: 'utf8',
     timeout: 20_000,
-    env: { ...process.env, DATA_DIR: root, SONORA_KEY: key },
+    env: { ...process.env, DATA_DIR: root, SONORA_KEY: '', HEARDOFTEN_KEY: key },
   })
   if (result.error) throw result.error
   if (key) assert.ok(!(result.stdout + result.stderr).includes(key))

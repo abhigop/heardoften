@@ -40,7 +40,9 @@ export function createApp({
       'Referrer-Policy': 'no-referrer',
       'X-Frame-Options': 'DENY',
       'Cross-Origin-Resource-Policy':
-        req.path === '/sonora-widget.js' && req.method === 'GET' ? 'cross-origin' : 'same-origin',
+        ['/heardoften-widget.js', '/sonora-widget.js'].includes(req.path) && req.method === 'GET'
+          ? 'cross-origin'
+          : 'same-origin',
       'Cache-Control': 'no-store',
     })
     const host = req.get('Host') || ''
@@ -62,7 +64,8 @@ export function createApp({
   })
   app.use(compression({ threshold: 1500 }))
   app.use(express.json({ limit: '3mb' }))
-  app.get('/api/health', (_, res) => res.json({ ok: true, app: 'sonora', demo }))
+  // The app identifier is part of the monitoring contract for existing installations.
+  app.get('/api/health', (_, res) => res.json({ ok: true, app: 'sonora', product: 'Heard Often', demo }))
   const auth = createAuth(app, store.db, { demo, secureCookies, setupToken })
   if (demo) {
     seedWorkspace(store, auth.demoWorkspaceId)
@@ -78,6 +81,11 @@ export function createApp({
   deliveryRoutes(app, store, auth, { key, demo, fetch })
   const sync = sources(app, store, auth, { key, fetch, autoSync })
   app.use('/api', (_, res) => res.status(404).json({ error: 'Endpoint not found.' }))
+  // Existing customer embeds and cached pages must keep working after an upgrade.
+  app.get(['/sonora-widget.js', '/sonora.svg'], (req, res, next) => {
+    req.url = req.url.replace('/sonora', '/heardoften')
+    next()
+  })
   app.use(
     express.static(fileURLToPath(new URL('../dist/', import.meta.url)), {
       index: 'index.html',

@@ -14,7 +14,7 @@ Search recognizes company names, aliases, account owners and the underlying feed
 
 Annual recurring revenue (ARR) represented by feedback sums the latest known annual amounts for distinct reporting companies. Five reports from one company contribute its amount once. Coverage counts reporting companies with recorded ARR. A recorded zero counts toward coverage. A blank amount stays unknown. Profiles without matching feedback appear in the unfiltered directory and contribute nothing to the feedback total.
 
-Amounts remain separate by currency. **Highest ARR · INR**, for example, ranks companies with INR amounts first. Sonora does not apply exchange rates. A date filter selects the reports while profile data stays current. A company can appear in multiple themes, so adding theme totals would double count it. The metric describes who reported an issue. It cannot predict churn, losses or future sales.
+Amounts remain separate by currency. **Highest ARR · INR**, for example, ranks companies with INR amounts first. Heard Often does not apply exchange rates. A date filter selects the reports while profile data stays current. A company can appear in multiple themes, so adding theme totals would double count it. The metric describes who reported an issue. It cannot predict churn, losses or future sales.
 
 ## Match a CRM export
 
@@ -37,7 +37,7 @@ company,aliases,arr,currency,renewalDate,ownerEmail,crmUrl
 Orbit Labs,Orbit Research,125000,INR,2027-09-30,,https://crm.example/accounts/orbit
 ```
 
-Blank cells keep existing values. A matching alias updates the existing profile and keeps its primary name. A second profile cannot claim a name already in use. Sonora preserves original reports and only groups explicitly matched names. Check similarly named companies before adding aliases.
+Blank cells keep existing values. A matching alias updates the existing profile and keeps its primary name. A second profile cannot claim a name already in use. Heard Often preserves original reports and only groups explicitly matched names. Check similarly named companies before adding aliases.
 
 The server validates the whole batch and the profile versions again before saving. If a teammate has edited a company since the preview, refresh the preview and review the changes. An invalid row or stale profile prevents the whole batch from being written. A repeat import with the same values leaves existing records unchanged.
 

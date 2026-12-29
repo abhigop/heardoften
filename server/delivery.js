@@ -47,7 +47,7 @@ async function prepare(fetch, type, c, title, description) {
       headers: { Authorization: c.token },
       body: {
         query:
-          'mutation SonoraIssue($input: IssueCreateInput!) {issueCreate(input: $input) { success issue { id url } }}',
+          'mutation HeardOftenIssue($input: IssueCreateInput!) {issueCreate(input: $input) { success issue { id url } }}',
         variables: { input: { title, description, teamId: c.teamId } },
       },
       link: (data) => {
@@ -250,7 +250,7 @@ export function deliveryRoutes(app, store, auth, { key, demo, fetch = globalThis
       const response = await fetch(task.url, {
         method: 'POST',
         redirect: 'manual',
-        headers: { 'User-Agent': 'Sonora-Feedback/2.0', 'Content-Type': 'application/json', ...task.headers },
+        headers: { 'User-Agent': 'HeardOften-Feedback/2.2', 'Content-Type': 'application/json', ...task.headers },
         body: JSON.stringify(task.body),
         signal: AbortSignal.timeout(20000),
       })

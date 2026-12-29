@@ -1,4 +1,4 @@
-# Contributing to Sonora
+# Contributing to Heard Often
 
 An example of two reports that should be grouped together, or two that should stay separate, is a useful contribution. So is a clearer setup step, a connector fixture or a fix for a keyboard interaction.
 

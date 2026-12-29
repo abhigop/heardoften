@@ -14,14 +14,14 @@ npm --prefix semantic test
 
 The provisioner verifies each file against the [pinned manifest](../semantic/artifacts.js). Running it again verifies existing files and downloads only missing files. If an existing file fails verification, the provisioner stops without overwriting it. Inspect the suspect file and set it aside before retrying.
 
-Set `SONORA_SEMANTIC=1` on the server process and restart it. For example, from PowerShell after building the app, use the following commands for the local demo.
+Set `HEARDOFTEN_SEMANTIC=1` on the server process and restart it. For example, from PowerShell after building the app, use the following commands for the local demo.
 
 ```powershell
-$env:SONORA_SEMANTIC = '1'
+$env:HEARDOFTEN_SEMANTIC = '1'
 npm run demo
 ```
 
-For team service, keep the usual `npm start` command and production settings. Set `SONORA_SEMANTIC=0` and restart to turn the model off. If optional packages or weights are unavailable, the server warns at startup and keeps the automatic rules active. Check the server log for “Local semantic suggestions enabled.” after provisioning.
+For team service, keep the usual `npm start` command and production settings. Set `HEARDOFTEN_SEMANTIC=0` and restart to turn the model off. If optional packages or weights are unavailable, the server warns at startup and keeps the automatic rules active. Check the server log for “Local semantic suggestions enabled.” after provisioning.
 
 Open an unlinked, unarchived report in Feedback with editing access. **Possible matches** combines the rule-based and model results. A reason mentioning “Similar meaning” identifies model evidence. Review the original report, then choose **Link** to accept a match.
 
@@ -40,7 +40,7 @@ For a disconnected environment, provision in the build stage on a compatible pla
 
 ## Resource observations
 
-On a Windows development laptop running Node 24, the optional directory occupied about 182 MB after setup, including the 23 MB model. A standalone test process used about 257 MB of resident memory. Allow additional memory for Sonora itself and for each additional application process.
+On a Windows development laptop running Node 24, the optional directory occupied about 182 MB after setup, including the 23 MB model. A standalone test process used about 257 MB of resident memory. Allow additional memory for Heard Often itself and for each additional application process.
 
 In one run with 16 fictional themes and two examples each, worker startup took 0.48 seconds. The first ranking took 0.59 seconds. Subsequent rankings against unchanged themes had a median of about 9 ms. With 64 long candidates, the first ranking took 3.75 seconds and the next took 47 ms. These observations depend on hardware, workload and cache contents.
 
@@ -50,4 +50,4 @@ Run `npm --prefix semantic run benchmark` to measure the local setup. This offli
 
 The [Sentence Transformers model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) documents the English model, mean pooling and Apache-2.0 license. The [quantized ONNX model](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/blob/main/onnx/model_quint8_avx2.onnx) and tokenizer data come from [one pinned revision](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41).
 
-[Hugging Face Tokenizers.js](https://github.com/huggingface/tokenizers.js) uses Apache-2.0. [Microsoft ONNX Runtime](https://github.com/microsoft/onnxruntime) uses the MIT license. Sonora uses its [single-threaded WebAssembly execution provider for Node](https://onnxruntime.ai/docs/get-started/with-javascript/web.html). The [optional lockfile](../semantic/package-lock.json) pins the runtime dependencies.
+[Hugging Face Tokenizers.js](https://github.com/huggingface/tokenizers.js) uses Apache-2.0. [Microsoft ONNX Runtime](https://github.com/microsoft/onnxruntime) uses the MIT license. Heard Often uses its [single-threaded WebAssembly execution provider for Node](https://onnxruntime.ai/docs/get-started/with-javascript/web.html). The [optional lockfile](../semantic/package-lock.json) pins the runtime dependencies.

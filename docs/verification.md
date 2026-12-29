@@ -1,10 +1,10 @@
 # Release verification
 
-Sonora 2.1.0 was exercised on Windows with Node.js 24.18.0 and Google Chrome 159. All automation checks use fictional reports, local simulations or mocked provider responses.
+Heard Often 2.2.0 was exercised on Windows with Node.js 24.18.0 and Google Chrome 159. All automation checks use fictional reports, local simulations or mocked provider responses.
 
 ## Reproduce the checks
 
-Use the **source edition**. Run `npm ci`, then the following commands from the Sonora directory. The [semantic installation](semantic.md) is optional. The model integration suite is skipped on a clean checkout until the model is provisioned.
+Use the **source edition**. Run `npm ci`, then the following commands from the Heard Often directory. The [semantic installation](semantic.md) is optional. The model integration suite is skipped on a clean checkout until the model is provisioned.
 
 | Command | Coverage |
 | --- | --- |

@@ -1,12 +1,12 @@
 # How feedback becomes a theme
 
-Sonora keeps each original report. A theme is a work item that can link many reports from different people or sources. A team can therefore see what customers actually said, how many people reported it, and which accounts would benefit. A connector retry with the same source identity and external ID is handled separately at ingestion.
+Heard Often keeps each original report. A theme is a work item that can link many reports from different people or sources. A team can therefore see what customers actually said, how many people reported it, and which accounts would benefit. A connector retry with the same source identity and external ID is handled separately at ingestion.
 
 ## What happens on arrival
 
 1. The server examines the subject and the first 4,000 characters of feedback. It suggests a category, sentiment, product area, urgency, up to six tags and a short title. An explicit classification supplied with the report takes precedence for that field.
 2. It compares the report with each unmerged theme’s title, description and up to five examples of unarchived primary feedback. Each example contributes at most 700 characters. An explicit manual link bypasses matching.
-3. A sufficiently close, distinct match links the new report. If there is no clear match, Sonora compares the report with up to 180 recent unreviewed, unlinked reports that have no manual linking decision. A strong match can start a new theme and link both reports. A known customer cannot supply both sides of this first pair. Anonymous reports from the same source cannot start an automatic pair. Across channels, anonymous posts can still come from the same person, so check the original evidence. A praise report and another category cannot form a new pair.
+3. A sufficiently close, distinct match links the new report. If there is no clear match, Heard Often compares the report with up to 180 recent unreviewed, unlinked reports that have no manual linking decision. A strong match can start a new theme and link both reports. A known customer cannot supply both sides of this first pair. Anonymous reports from the same source cannot start an automatic pair. Across channels, anonymous posts can still come from the same person, so check the original evidence. A praise report and another category cannot form a new pair.
 4. A match leaves the report available for human review. Editors can correct the classification, change the primary theme and add secondary themes. A corrected title, description or example can inform subsequent imports. Existing reports keep their previous decisions.
 
 ## What a match means

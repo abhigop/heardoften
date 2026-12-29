@@ -428,7 +428,7 @@ async function googleplay(config, cursor, fetch, now) {
 async function linear(config, cursor, fetch, now) {
   const since = cursor.since ?? now - MONTH
   const started = cursor.started ?? now
-  const query = `query SonoraFeedback($team:String!,$after:String) {
+  const query = `query HeardOftenFeedback($team:String!,$after:String) {
   team(id:$team){
    issues(first:50,after:$after,orderBy:updatedAt) {
     nodes {id title description url createdAt updatedAt labels(first:20){nodes{name}}}

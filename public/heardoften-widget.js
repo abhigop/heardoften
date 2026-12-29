@@ -1,4 +1,4 @@
-/* Sonora feedback launcher. No tracker, cookies, injected iframe, or authentication keys. */
+/* Heard Often feedback launcher. No tracker, cookies, injected iframe, or authentication keys. */
 ;(() => {
   const script = document.currentScript
   if (!script?.src) return

@@ -428,7 +428,7 @@ test('an editor can hide and restore a past update without leaking its text or h
 })
 
 test('the embed creates one plain launch link on the script origin with no host data or login token', () => {
-  const source = readFileSync(new URL('../public/sonora-widget.js', import.meta.url), 'utf8')
+  const source = readFileSync(new URL('../public/heardoften-widget.js', import.meta.url), 'utf8')
   function element(tag) {
     return {
       tag,

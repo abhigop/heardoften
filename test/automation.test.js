@@ -38,7 +38,7 @@ async function setup(t, respond) {
   const sent = []
   const fx = await fixture(t, {
     autoAi: false,
-    analystEnv: { SONORA_ANALYST: 'mini-codex', SONORA_ANALYST_PROVIDERS: 'mini-claude' },
+    analystEnv: { HEARDOFTEN_ANALYST: 'mini-codex', HEARDOFTEN_ANALYST_PROVIDERS: 'mini-claude' },
     loadMini: async () => ({
       AgentRuntime: class {
         async run(request) {

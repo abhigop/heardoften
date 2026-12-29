@@ -3,6 +3,7 @@ import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join, resolve } from 'node:path'
 import { createApp } from './app.js'
+import { setting, teamKey } from './env.js'
 
 const env = process.env
 const demo = process.argv.includes('--demo')
@@ -23,12 +24,12 @@ function secret(name) {
   if (!existsSync(path)) writeFileSync(path, randomBytes(32).toString('hex'), { flag: 'wx', mode: 0o600 })
   return readFileSync(path, 'utf8').trim()
 }
-const keyHex = (!demo && env.SONORA_KEY) || secret('encryption.key')
-if (!/^[a-f0-9]{64}$/i.test(keyHex)) throw Error('SONORA_KEY must contain exactly 64 hexadecimal characters.')
+const keyHex = (!demo && teamKey()) || secret('encryption.key')
+if (!/^[a-f0-9]{64}$/i.test(keyHex)) throw Error('HEARDOFTEN_KEY must contain exactly 64 hexadecimal characters.')
 const setupToken = demo ? undefined : env.SETUP_TOKEN || secret('setup-token.txt')
 if (!demo && setupToken.length < 16) throw Error('Use at least 16 characters for SETUP_TOKEN.')
 let semantic = null
-if (env.SONORA_SEMANTIC === '1') {
+if (setting('SEMANTIC') === '1') {
   try {
     semantic = await (await import('./semantic.js')).createSemantic()
     console.log('Local semantic suggestions enabled.')
@@ -59,7 +60,7 @@ if (local && !publicOrigin)
   })
 const server = app.listen(port, host, () => {
   console.log(
-    'Sonora ' + (demo ? 'demo' : 'team') + ' running at ' + (publicOrigin || 'http://' + host + ':' + port),
+    'Heard Often ' + (demo ? 'demo' : 'team') + ' running at ' + (publicOrigin || 'http://' + host + ':' + port),
   )
   if (local && !publicOrigin)
     writeFileSync(join(dir, 'running.json'), JSON.stringify({ port, token: shutdownToken.toString('hex') }), {

@@ -3,6 +3,7 @@ import { existsSync, openSync, closeSync, mkdirSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
+import { setting } from '../server/env.js'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const url = 'http://127.0.0.1:47838/'
 async function ready() {
@@ -19,7 +20,7 @@ if (!(await ready())) {
     !existsSync(join(root, 'dist/index.html')) ||
     !existsSync(join(root, 'node_modules/express/package.json'))
   ) {
-    throw Error('From the Sonora folder, run npm ci and npm run build first.')
+    throw Error('From the Heard Often folder, run npm ci and npm run build first.')
   }
   mkdirSync(join(root, 'data'), { recursive: true })
   const log = openSync(join(root, 'data', 'local-demo.log'), 'a', 0o600)
@@ -30,7 +31,7 @@ if (!(await ready())) {
       env: {
         ...process.env,
         PORT: '47838',
-        SONORA_SEMANTIC: process.env.SONORA_SEMANTIC ?? (provisioned ? '1' : '0'),
+        HEARDOFTEN_SEMANTIC: setting('SEMANTIC') ?? (provisioned ? '1' : '0'),
       },
       cwd: root,
       detached: true,
@@ -41,14 +42,14 @@ if (!(await ready())) {
     const until = Date.now() + 30000
     while (!(await ready())) {
       if (Date.now() > until || child.exitCode !== null)
-        throw Error('Could not start Sonora. Check port 47838 and data/local-demo.log.')
+        throw Error('Could not start Heard Often. Check port 47838 and data/local-demo.log.')
       await delay(250)
     }
   } finally {
     closeSync(log)
   }
 }
-console.log('Sonora demo ready at ' + url)
+console.log('Heard Often demo ready at ' + url)
 if (process.platform === 'win32' && !process.argv.includes('--no-browser')) {
   const firefox = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA]
     .filter(Boolean)

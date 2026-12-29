@@ -250,7 +250,7 @@ export const providers = [
         label: 'Private key',
         placeholder: 'Paste the .p8 key',
         secret: true,
-        help: 'Paste the contents of the downloaded .p8 file. Sonora signs short-lived, read-only requests on your server.',
+        help: 'Paste the contents of the downloaded .p8 file. Heard Often signs short-lived, read-only requests on your server.',
       },
     ],
   },
@@ -308,7 +308,7 @@ export const providers = [
         label: 'Service account JSON key',
         placeholder: 'Paste the entire JSON file',
         secret: true,
-        help: 'Enable the Google Play Developer API. Google requires the Reply to reviews permission for this app. Sonora only reads reviews.',
+        help: 'Enable the Google Play Developer API. Google requires the Reply to reviews permission for this app. Heard Often only reads reviews.',
       },
     ],
   },
@@ -395,7 +395,7 @@ function checkJql(filter) {
   }
   if (depth !== 0) configError('Check the parentheses in your JQL filter.')
   if (/\border\s+by\b/i.test(unquoted))
-    configError('Remove ORDER BY from your JQL filter. Sonora orders issues by update time.')
+    configError('Remove ORDER BY from your JQL filter. Heard Often orders issues by update time.')
 }
 
 export function validateConfig(providerId, config) {

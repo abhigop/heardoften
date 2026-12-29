@@ -44,7 +44,7 @@ Choose the destination, edit the label or keep the suggested one, and select a c
 ```html
 <script
   defer
-  src="https://your-server.example/sonora-widget.js"
+  src="https://your-server.example/heardoften-widget.js"
   data-portal="replace-with-the-public-portal-token"
   data-mode="form"
   data-side="right"
@@ -53,7 +53,7 @@ Choose the destination, edit the label or keep the suggested one, and select a c
 ></script>
 ```
 
-The script adds one floating link in the bottom right or left. The label is plain text up to 44 characters. The install snippet fixes the launcher color to Iris, Lagoon or Berry. Copy a new snippet after changing that color. Selecting the link opens the chosen destination in a separate tab. The link uses the origin serving the script. The launcher does not collect page URLs, page content, contact records or browser storage. It never asks for an ingestion key. The host page must allow scripts from the Sonora origin. If it cannot, use the copied link in a normal anchor instead.
+The script adds one floating link in the bottom right or left. The label is plain text up to 44 characters. The install snippet fixes the launcher color to Iris, Lagoon or Berry. Copy a new snippet after changing that color. Selecting the link opens the chosen destination in a separate tab. The link uses the origin serving the script. The launcher does not collect page URLs, page content, contact records or browser storage. It never asks for an ingestion key. The host page must allow scripts from the Heard Often origin. If it cannot, use the copied link in a normal anchor instead.
 
 ### Reply privately
 
@@ -74,7 +74,7 @@ A theme's **Outcome** view separates confirmed fixes, customers who are still af
 
 Use the [team deployment guide](deploy.md) and a reachable HTTPS origin. A loopback link works only on the server computer. A private network deployment requires network access for every visitor. Keep team routes and the demo off the public internet. If using a separate public access policy at the same HTTPS origin, allow the required built static assets and only the six public portal POST endpoints listed below. Continue to restrict all other API routes to trusted networks. Preserve host and origin validation. The cross-origin exception applies only to the static widget script.
 
-Portal and receipt links contain independent random 256-bit values. The API accepts them in JSON request bodies. Keep request bodies, browser history, links and backups private. The database retains a digest of each receipt secret. Sonora cannot retrieve a lost receipt link for a visitor. Pausing suspends every link for the workspace. It does not individually revoke leaked links. The workspace database and backups include customer data, messages and public portal settings.
+Portal and receipt links contain independent random 256-bit values. The API accepts them in JSON request bodies. Keep request bodies, browser history, links and backups private. The database retains a digest of each receipt secret. Heard Often cannot retrieve a lost receipt link for a visitor. Pausing suspends every link for the workspace. It does not individually revoke leaked links. The workspace database and backups include customer data, messages and public portal settings.
 
 Voting uses a random identifier per portal saved to browser storage after a vote. The server stores a digest associated with each idea. Repeat votes with the same identifier are idempotent. A visitor can undo a vote. Browser storage restrictions, clearing data and changing browsers can allow another vote. Treat votes as interest signals. They are separate from feedback records and verified customer counts.
 
@@ -89,4 +89,4 @@ The server limits each peer IP to 240 portal requests per minute and applies the
 | `/api/portal/public/confirmation` | 15 | Receipt secret, current version and confirmation choice |
 | `/api/portal/public/reply` | 15 | Receipt secret, message and a fresh random retry identifier |
 
-The public interface omits session credentials. Team members use authenticated routes under `/api/portal`. Viewers have read access. Editors and admins can publish ideas and reply on receipts. Only admins can configure the portal or change its availability. To run the isolated checks, use `node --test test/portal.test.js` from the Sonora project directory.
+The public interface omits session credentials. Team members use authenticated routes under `/api/portal`. Viewers have read access. Editors and admins can publish ideas and reply on receipts. Only admins can configure the portal or change its availability. To run the isolated checks, use `node --test test/portal.test.js` from the Heard Often project directory.

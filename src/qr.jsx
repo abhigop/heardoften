@@ -29,7 +29,7 @@ function Code({ url, title, close }) {
   function download() {
     const a = document.createElement('a')
     a.href = ref.current.toDataURL('image/png')
-    a.download = 'sonora-' + (url.includes('#/survey/') ? 'survey' : 'portal') + '.png'
+    a.download = 'heardoften-' + (url.includes('#/survey/') ? 'survey' : 'portal') + '.png'
     a.click()
   }
   return (

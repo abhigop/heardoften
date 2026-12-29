@@ -503,7 +503,7 @@ export function MyWork() {
                   title="Follow a theme to track new reports"
                   action={<Btn onClick={() => go('themes')}>Browse themes</Btn>}
                 >
-                  Follow from a theme’s detail panel or track a saved feedback view. Updates stay in Sonora.
+                  Follow from a theme’s detail panel or track a saved feedback view. Updates stay in Heard Often.
                 </Empty>
               )}
             </>

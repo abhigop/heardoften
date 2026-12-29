@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest a change to Sonora or ask for a new feedback source.
+description: Suggest a change to Heard Often or ask for a new feedback source.
 body:
   - type: markdown
     attributes:

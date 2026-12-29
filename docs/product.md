@@ -4,7 +4,7 @@ The unit of work is a customer problem that a team can investigate and resolve. 
 
 ## Product research
 
-| Problem | What informed the design | Sonora's response |
+| Problem | What informed the design | Heard Often's response |
 | --- | --- | --- |
 | Teams lose source context as feedback moves into a backlog. | [Productboard explains how insights link customer statements to work items](https://support.productboard.com/hc/en-us/articles/360056354514-Link-feedback-to-feature-ideas-via-insights). | Keep the original report and its source. Allow multiple links when a report describes several issues. Copy a concise brief with selected evidence. |
 | A vocal customer can dominate a raw count. | [Dovetail describes ranking ideas using evidence and affected accounts](https://docs.dovetail.com/help/channels). | Show reports, distinct identified customers, companies and channels side by side. Filter by segment and read the evidence before prioritizing. |
@@ -14,12 +14,12 @@ The unit of work is a customer problem that a team can investigate and resolve. 
 | Customers cannot see what changed after they submitted an idea. | [Canny's public roadmap](https://help.canny.io/en/articles/3828148-public-roadmap) shows how milestones make progress visible. | Publish separately written ideas, updates and milestones. Use private receipts for personal answers and to confirm whether a fix helped. |
 | Prioritization by vote count ignores effort and confidence. | [Intercom's RICE model](https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers) combines four explicit estimates. | Let the PM record assumptions and estimates and compare a proposed shortlist with observed reach and available capacity. |
 
-These product references describe vendor approaches. They do not validate a particular company's workflow or the accuracy of Sonora's classifier.
+These product references describe vendor approaches. They do not validate a particular company's workflow or the accuracy of Heard Often's classifier.
 
 ## How to interpret the numbers
 
 - **Reports** count distinct stored records, excluding archived feedback. An exact replay with the same source connection and external ID is skipped. Reposts across different feeds remain separate evidence. Only send feedback you have permission to share with all members.
-- **Customers** use normalized email when provided. Otherwise Sonora uses a name paired with company when available. A source-specific identity, such as a Slack user ID, cannot reliably be reconciled across tools without a shared identifier. Anonymous reports with no usable name or email affect volume only.
+- **Customers** use normalized email when provided. Otherwise Heard Often uses a name paired with company when available. A source-specific identity, such as a Slack user ID, cannot reliably be reconciled across tools without a shared identifier. Anonymous reports with no usable name or email affect volume only.
 - **Companies** group known names through explicit aliases in [company profiles](accounts.md) for account and revenue calculations. Other names are compared after normalization. Filters on raw feedback still match the submitted company name. Review coverage before drawing conclusions about a customer base.
 - **Themes** count a report once per linked work item. One report may support several themes. A single tag or theme breakdown may therefore add up to more than the overall volume. Direct report assignments override the primary theme owner.
 - **Change** compares feedback counts with the preceding period of equal length. The current period includes the user's local day so far. A group without prior reports is marked New. The default view covers 30 days. Weekly points roll up seven-day intervals from the start of the selected range.

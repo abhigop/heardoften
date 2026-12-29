@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path'
 import { issueRecovery } from '../server/recovery.js'
 
 const [email, mode] = process.argv.slice(2)
-const usage = 'Run npm run recover -- member@example.com [--revoke] on the Sonora server.'
+const usage = 'Run npm run recover -- member@example.com [--revoke] on the Heard Often server.'
 let db
 try {
   if (!email || !email.includes('@') || (mode && mode !== '--revoke')) throw Error(usage)

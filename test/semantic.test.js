@@ -3,26 +3,27 @@ import { existsSync } from 'node:fs'
 import { test } from 'node:test'
 import { artifacts, directory, verify } from '../semantic/artifacts.js'
 import { createSemantic, maxSemanticThemes, maxSemanticItems } from '../server/semantic.js'
+import { setting } from '../server/env.js'
 
 const mustRun =
-  process.env.SONORA_SEMANTIC === '1' || process.env.npm_package_name === 'sonora-local-semantic'
+  setting('SEMANTIC') === '1' || process.env.npm_package_name === 'heardoften-local-semantic'
 const installed =
   artifacts.every((file) => existsSync(new URL(file.name, directory))) &&
   existsSync(new URL('../semantic/node_modules/onnxruntime-web', import.meta.url))
 
 function optIn(t, value) {
-  const before = process.env.SONORA_SEMANTIC
-  process.env.SONORA_SEMANTIC = value
+  const before = process.env.HEARDOFTEN_SEMANTIC
+  process.env.HEARDOFTEN_SEMANTIC = value
   t.after(() => {
-    if (before === undefined) delete process.env.SONORA_SEMANTIC
-    else process.env.SONORA_SEMANTIC = before
+    if (before === undefined) delete process.env.HEARDOFTEN_SEMANTIC
+    else process.env.HEARDOFTEN_SEMANTIC = before
   })
 }
 
 test('semantic suggestions only start with an explicit opt-in', async (t) => {
   optIn(t, '0')
   assert.equal(await createSemantic(), null)
-  process.env.SONORA_SEMANTIC = 'true'
+  process.env.HEARDOFTEN_SEMANTIC = 'true'
   assert.equal(await createSemantic(), null)
 })
 

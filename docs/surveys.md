@@ -1,4 +1,4 @@
-# Collect customer ratings with Sonora Surveys
+# Collect customer ratings with Heard Often Surveys
 
 A survey asks one rating question and offers a follow-up based on the selected score. Each answer enters Feedback, where the team can triage it with messages from support, sales and other sources.
 
@@ -35,7 +35,7 @@ Select a response to open its Feedback record. A comment supplies the actual tex
 
 - Everyone with a live link can answer. Links grant access to the questionnaire only. The public form never returns workspace details, participant records, aggregate results or a feedback ID. Keep sensitive information out of all customer-visible fields.
 - A customer can submit only a score. An email address is collected only when the customer explicitly requests follow-up. The response and any provided email are visible to workspace members. The API does not verify ownership of the email address.
-- The browser stores a random per-campaign submission key, replaced by a completion marker after success. The server deduplicates retries using the campaign and a hash of that key. Sonora keeps comments and email out of browser storage. Clearing browser data, disabling storage or using another browser can allow additional responses. Counts describe submissions. Several submissions can come from one person.
+- The browser stores a random per-campaign submission key, replaced by a completion marker after success. The server deduplicates retries using the campaign and a hash of that key. Heard Often keeps comments and email out of browser storage. Clearing browser data, disabling storage or using another browser can allow additional responses. Counts describe submissions. Several submissions can come from one person.
 - A hidden field catches simple bots. The server limits each peer IP to 120 reads and 30 submission attempts per minute, per process. The limiter retains counters only in memory. Behind a reverse proxy, clients can share its IP. Plan for that shared limit and apply client-specific controls at the proxy for high-volume campaigns.
 - The link uses a random 256-bit token in the URL fragment. The API receives it in a JSON body. Keep request-body logging disabled, restrict database and backup access, and protect links as credentials. Only editors and admins receive tokens in campaign listings.
 

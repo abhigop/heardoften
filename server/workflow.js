@@ -229,7 +229,7 @@ function identify(s, item, analysis, catalog) {
   const t = recordTheme(
     s,
     { title, area: item.area, priority: item.urgency, description: '' },
-    'Sonora',
+    'Heard Often',
     [],
     true,
   )
@@ -238,7 +238,7 @@ function identify(s, item, analysis, catalog) {
   lookup.set(t.id, indexed)
   unmatched.splice(unmatched.indexOf(prior), 1)
   s.put('feedback', { ...prior, themeId: t.id, matchScore: similar.score, matchReasons: similar.reasons })
-  s.log(prior.id, 'Sonora', 'Grouped in ' + title)
+  s.log(prior.id, 'Heard Often', 'Grouped in ' + title)
   return { ...similar, themeId: t.id }
 }
 
@@ -246,7 +246,7 @@ export function ingest(
   store,
   space,
   items,
-  { actor = 'Sonora', source, origin, manual = false, members = [], trusted = false } = {},
+  { actor = 'Heard Often', source, origin, manual = false, members = [], trusted = false } = {},
 ) {
   const s = store.scope(space)
   if (!Array.isArray(items) || !items.length || items.length > 500)

@@ -14,16 +14,17 @@ import {
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { teamKey } from '../server/env.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const usage = `Sonora team database
+const usage = `Heard Often team database
   node scripts/backup.js [--out NEW.sqlite]
   node scripts/backup.js --verify SNAPSHOT.sqlite [--sha256 HEX]
   node scripts/backup.js --restore SNAPSHOT.sqlite --to NEW_DATA_DIR [--sha256 HEX]
 
 Backups use DATA_DIR/team/sonora.sqlite and default to DATA_DIR/backups.
-Keep the original team/encryption.key or SONORA_KEY separately. For restores
-with encrypted connections, provide it in NEW_DATA_DIR/team or SONORA_KEY.
+Keep the original team/encryption.key or HEARDOFTEN_KEY separately. For restores
+with encrypted connections, provide it in NEW_DATA_DIR/team or HEARDOFTEN_KEY.
 Restores expire sessions, close invites, stop queued AI requests and pause connections, portals and surveys.`
 
 function assertUnused(path) {
@@ -40,7 +41,7 @@ function openSource(path) {
   try {
     db.exec('PRAGMA busy_timeout=5000; PRAGMA trusted_schema=OFF')
     if (db.prepare('SELECT demo FROM auth_config WHERE id=1').get()?.demo !== 0) {
-      throw new Error('Expected a Sonora team database. Demo databases are separate.')
+      throw new Error('Expected a Heard Often team database. Demo databases are separate.')
     }
     if (!db.prepare('SELECT id FROM auth_workspace').get())
       throw new Error('Complete team setup before backing up.')
@@ -91,11 +92,11 @@ function prepareRecovery(db, destination) {
     'SELECT id, secret FROM sources WHERE secret IS NOT NULL' +
     (trackers ? ' UNION ALL SELECT id,secret FROM delivery_targets' : '')
   if (db.prepare(secrets).get()) {
-    let hex = process.env.SONORA_KEY
+    let hex = teamKey()
     if (!hex) {
       const filename = join(dirname(destination), 'encryption.key')
       if (!lstatSync(filename, { throwIfNoEntry: false })) {
-        throw new Error('Restore the original encryption.key in the new team directory or supply SONORA_KEY.')
+        throw new Error('Restore the original encryption.key in the new team directory or supply HEARDOFTEN_KEY.')
       }
       hex = readFileSync(filename, 'utf8').trim()
     }
@@ -153,7 +154,7 @@ async function copyDatabase(db, destination, restoring) {
   assertUnused(destination)
   // Use a private, exclusively created file. A failed or interrupted copy never
   // appears under the final name. Linking on the same filesystem cannot overwrite.
-  const partial = join(folder, '.sonora-' + randomUUID() + '.partial')
+  const partial = join(folder, '.heardoften-' + randomUUID() + '.partial')
   closeSync(openSync(partial, 'wx', 0o600))
   try {
     await backup(db, partial, { rate: 128 })
@@ -231,7 +232,7 @@ async function main() {
       ? resolve(args.to, 'team', 'sonora.sqlite')
       : resolve(
           args.out ||
-            join(dataDir, 'backups', 'sonora-' + stamp + '-' + randomUUID().slice(0, 8) + '.sqlite'),
+            join(dataDir, 'backups', 'heardoften-' + stamp + '-' + randomUUID().slice(0, 8) + '.sqlite'),
         )
     if (!destination.endsWith('.sqlite')) throw new Error('Choose a new output filename ending in .sqlite.')
     const result = await copyDatabase(db, destination, Boolean(args.restore))

@@ -8,8 +8,8 @@ import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { zipSync, unzipSync } from 'fflate'
 
-const out = 'release/sonora-runtime.zip'
-const stage = mkdtempSync(join(tmpdir(), 'sonora-runtime-'))
+const out = 'release/heardoften-runtime.zip'
+const stage = mkdtempSync(join(tmpdir(), 'heardoften-runtime-'))
 const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'))
 for (const name of ['package.json', 'package-lock.json']) copyFileSync(name, join(stage, name))
 assert.ok(process.env.npm_execpath, 'Use npm run release:runtime')
@@ -28,7 +28,7 @@ execFileSync(
 )
 const items = {}
 const add = (path, base = '.') => {
-  const key = 'sonora/' + path
+  const key = 'heardoften/' + path
   assert.ok(!path.includes('..') && !path.startsWith('/') && !path.includes('\\'))
   assert.ok(!items[key], 'Duplicate path ' + path)
   items[key] = readFileSync(join(base, path))
@@ -43,15 +43,15 @@ const add = (path, base = '.') => {
   }
 }
 for (const path of [
-  'Open Sonora.cmd',
-  'Stop Sonora.cmd',
+  'Open Heard Often.cmd',
+  'Stop Heard Often.cmd',
   'Start Team.cmd',
   'README.md',
   'SECURITY.md',
   'LICENSE',
   'CONTRIBUTING.md',
   'docs/overview.png',
-  'output/pdf/sonora-guide.pdf',
+  'output/pdf/heardoften-guide.pdf',
   'package.json',
   'package-lock.json',
   'scripts/open.js',
@@ -65,19 +65,19 @@ for (const dir of ['server', 'server/providers', 'shared', 'docs', 'dist']) {
     if (!e.isFile()) continue
     const allowed =
       dir === 'dist'
-        ? /^(app\.(js|css)|index\.html|sonora\.svg|sonora-widget\.js|geist-[a-z-]+-[a-zA-Z0-9]+\.woff2)$/
+        ? /^(app\.(js|css)|index\.html|heardoften\.svg|heardoften-widget\.js|geist-[a-z-]+-[a-zA-Z0-9]+\.woff2)$/
         : dir === 'docs'
           ? /^[a-z-]+\.md$/
           : /^[A-Za-z-]+\.js$/
     if (allowed.test(e.name)) add(dir + '/' + e.name)
   }
 }
-for (const f of ['app.js', 'app.css', 'index.html', 'sonora.svg', 'sonora-widget.js'])
-  assert.ok(items['sonora/dist/' + f])
-for (const [, font] of items['sonora/dist/app.css']
+for (const f of ['app.js', 'app.css', 'index.html', 'heardoften.svg', 'heardoften-widget.js'])
+  assert.ok(items['heardoften/dist/' + f])
+for (const [, font] of items['heardoften/dist/app.css']
   .toString()
   .matchAll(/url\(["']?\.\/(geist-[-a-zA-Z0-9]+\.woff2)/g))
-  assert.ok(items['sonora/dist/' + font])
+  assert.ok(items['heardoften/dist/' + font])
 const bundled = new Set([
   'react',
   'react-dom',
@@ -87,7 +87,7 @@ const bundled = new Set([
   '@fontsource-variable/geist',
 ])
 const notices = [
-  '# Sonora ' + lock.version + ' dependencies',
+  '# Heard Often ' + lock.version + ' dependencies',
   '',
   'The application includes these production packages or their bundled browser code. Original license files are included where supplied.',
   '',
@@ -118,19 +118,19 @@ for (const [path, info] of Object.entries(lock.packages)) {
     for (const license of licenses) add(path + '/' + license, stage)
   } else copyPackage(path)
 }
-items['sonora/THIRD-PARTY.md'] = Buffer.from(notices.join('\n') + '\n')
-items['sonora/START-HERE.txt'] = Buffer.from(
+items['heardoften/THIRD-PARTY.md'] = Buffer.from(notices.join('\n') + '\n')
+items['heardoften/START-HERE.txt'] = Buffer.from(
   [
-    'Sonora ' + lock.version + ' | Ready-to-run edition',
+    'Heard Often ' + lock.version + ' | Ready-to-run edition',
     '',
     'Extract the entire folder before starting. Use Node.js 24 with node on your PATH.',
     'This package includes the built browser app and runtime dependencies. No package install is needed.',
     'Use the separate source archive for development, rebuilding, Docker or automated tests.',
     '',
     'Demo with fictional data only',
-    '  Windows: Open Sonora.cmd      Terminal: node server/main.js --demo',
-    '  http://127.0.0.1:47838/      Stop: Stop Sonora.cmd or node scripts/stop.js',
-    '  Illustrated walkthrough and sample decision brief: output/pdf/sonora-guide.pdf',
+    '  Windows: Open Heard Often.cmd      Terminal: node server/main.js --demo',
+    '  http://127.0.0.1:47838/      Stop: Stop Heard Often.cmd or node scripts/stop.js',
+    '  Illustrated walkthrough and sample decision brief: output/pdf/heardoften-guide.pdf',
     '',
     'Private team workspace',
     '  Windows: Start Team.cmd       Terminal: node server/main.js',
@@ -141,13 +141,14 @@ items['sonora/START-HERE.txt'] = Buffer.from(
     'Never run this copy against an existing team database at the same time as another server.',
     'Optional language models and AI providers are disabled by default. Read docs/analyst.md for setup.',
     'See README.md for a demo walkthrough, source integrations and product limitations.',
+    'Website: https://heardoften.com/     GitHub: https://github.com/abhigop/heardoften',
   ].join('\r\n'),
 )
 const bytes = zipSync(items, { level: 9, mtime: new Date(2026, 0, 1) })
 const check = unzipSync(bytes)
 assert.deepEqual(Object.keys(check), Object.keys(items))
 for (const name in items) {
-  assert.doesNotMatch(name, /^sonora\/(data|\.browser|semantic|release)\/|\.(?:log|pem|key|sqlite)$/i)
+  assert.doesNotMatch(name, /^heardoften\/(data|\.browser|semantic|release)\/|\.(?:log|pem|key|sqlite)$/i)
   assert.ok(items[name].equals(check[name]))
 }
 mkdirSync('release', { recursive: true })

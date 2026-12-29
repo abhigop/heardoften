@@ -373,7 +373,7 @@ function reportText(report, topics, scope, rows, selection, findings) {
     return '“' + text + '”\n' + row.source + ' · ' + dateLabel(row.createdAt, true) + ' · ' + directLink(id)
   }
   return [
-    'Sonora research brief',
+    'Heard Often research brief',
     report.question,
     scope,
     'Prepared ' + dateLabel(report.asOf, true),
@@ -427,7 +427,7 @@ function download(text) {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
   const link = document.createElement('a')
   link.href = url
-  link.download = 'sonora-research-' + new Date().toISOString().slice(0, 10) + '.txt'
+  link.download = 'heardoften-research-' + new Date().toISOString().slice(0, 10) + '.txt'
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
@@ -624,7 +624,7 @@ export function useAiAction(purpose, complete, reportedProvider) {
         ? 'the masked question and excerpts'
         : 'masked excerpts'
   const note = simulated
-    ? 'Local simulation. No data leaves Sonora.'
+    ? 'Local simulation. No data leaves Heard Often.'
     : legacy
       ? 'Review the masked text before sharing with ' + label(provider) + '.'
       : 'Sends ' +
@@ -658,7 +658,7 @@ export function useAiAction(purpose, complete, reportedProvider) {
         const checked = await api('/analyst/preview', { ...body, purpose })
         if (signal.aborted) return
         if (!['automatic', 'approval', 'confirm'].includes(checked.decision ?? 'confirm'))
-          throw Error('Sonora could not verify the workspace policy. Refresh the page and try again.')
+          throw Error('Heard Often could not verify the workspace policy. Refresh the page and try again.')
         if (checked.decision !== 'automatic') {
           setStep('')
           setPreview(checked)
@@ -675,7 +675,7 @@ export function useAiAction(purpose, complete, reportedProvider) {
           checked.provider?.provider !== provider.provider ||
           checked.provider?.model !== provider.model
         )
-          throw Error('The AI policy changed. Refresh Sonora and check the provider before continuing.')
+          throw Error('The AI policy changed. Refresh Heard Often and check the provider before continuing.')
         setStep(simulated ? 'Running local simulation' : 'Analyzing with AI')
         const result = await synthesize(checked, false, signal)
         if (!signal.aborted) finish(result)
@@ -787,7 +787,7 @@ function Preview({ preview: initial, close, complete }) {
         <h3>{label(preview.provider)}</h3>
         <p>
           {simulated
-            ? 'This local simulation sends nothing outside Sonora.'
+            ? 'This local simulation sends nothing outside Heard Often.'
             : approval
               ? 'An administrator will review this request before any text goes to the provider.'
               : 'This is the text the provider will receive. Automatic masking can miss personal details.'}{' '}
@@ -1473,7 +1473,7 @@ export function Analyst() {
   }
   return (
     <div className="ask-page">
-      <Header title="Ask Sonora" sub="Explore customer feedback and trace each finding back to its source.">
+      <Header title="Ask Heard Often" sub="Explore customer feedback and trace each finding back to its source.">
         <DateButton days={report?.days ?? scope.days ?? 0} set={setDays} />
         <FilterButton filters={scope} set={update} />
         {!!question && (

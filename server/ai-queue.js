@@ -168,7 +168,7 @@ export function createAiQueue(app, store, auth, analyst, { auto = true, demo = f
       policy.log(requester, 'triage', 'review', 'Draft needs human review.', 1)
       return
     }
-    const { fields } = applyDraft(scope, current, output.draft, 'Sonora automation', true, owners(space))
+    const { fields } = applyDraft(scope, current, output.draft, 'Heard Often automation', true, owners(space))
     const message = fields.length ? 'Updated eligible fields.' : 'Verified. Existing values were kept.'
     policy.log(requester, 'triage', fields.length ? 'applied' : 'completed', message, 1)
     return change(job, fields.length ? 'applied' : 'completed', message, { output, confidence })

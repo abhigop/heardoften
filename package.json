@@ -1,6 +1,6 @@
 {
-  "name": "sonora-voc",
-  "version": "2.1.0",
+  "name": "heardoften-voc",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -48,10 +48,11 @@
   },
   "license": "MIT",
   "description": "Self-hosted voice of the customer software for product teams",
+  "homepage": "https://heardoften.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/abhigop/sonora.git"
+    "url": "git+https://github.com/abhigop/heardoften.git"
   },
-  "bugs": "https://github.com/abhigop/sonora/issues",
+  "bugs": "https://github.com/abhigop/heardoften/issues",
   "author": "Abhinand Gopal"
 }

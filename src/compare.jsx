@@ -82,7 +82,7 @@ export function Comparison({ items }) {
     )
     const link = document.createElement('a')
     link.href = url
-    link.download = 'sonora-comparison.csv'
+    link.download = 'heardoften-comparison.csv'
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 2500)
   }

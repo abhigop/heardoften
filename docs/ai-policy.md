@@ -6,9 +6,9 @@ Use **AI policy** as an administrator to decide which reports can go to a model 
 
 | Mode | What happens to an eligible request |
 | --- | --- |
-| Local only | Sonora keeps processing on its own server. Provider requests and automatic provider triage are disabled. |
-| Automatic AI | Sonora masks approved inputs and can send them to the selected provider without waiting for an administrator. This includes inputs that contain sensitive terms. |
-| Restricted AI | Sonora holds potentially sensitive inputs for administrator review. Other approved inputs can proceed without individual approval. |
+| Local only | Heard Often keeps processing on its own server. Provider requests and automatic provider triage are disabled. |
+| Automatic AI | Heard Often masks approved inputs and can send them to the selected provider without waiting for an administrator. This includes inputs that contain sensitive terms. |
+| Restricted AI | Heard Often holds potentially sensitive inputs for administrator review. Other approved inputs can proceed without individual approval. |
 
 In the demo, the only provider is a local simulator. Its activity and budget entries illustrate the policy. It makes no external requests, incurs no provider charges and does not generate translations.
 
@@ -28,11 +28,11 @@ A team upgrading with an existing provider configured retains its previous workf
 
 Manual entries, CSV and transcript imports, and the customer portal are separate source choices. CSV and transcript imports share a single choice. Each survey campaign and each connector has its own identity. A newly created connection needs its own approval.
 
-Sonora checks the stored origin of each report. A CSV row named “Slack” remains a CSV import. Approving one Slack connection does not approve a different Slack connection. If a selection mixes permitted and excluded sources, the whole provider request is blocked. Use local analysis or select eligible reports only.
+Heard Often checks the stored origin of each report. A CSV row named “Slack” remains a CSV import. Approving one Slack connection does not approve a different Slack connection. If a selection mixes permitted and excluded sources, the whole provider request is blocked. Use local analysis or select eligible reports only.
 
 ## Masking and sensitive content
 
-Sonora applies built-in masking and up to 50 additional literal phrases. Use one phrase per line, each 1 to 160 characters long. Matching ignores case. Punctuation is literal, so a period matches a period. Include spelling variants separately. A short word may hide part of a longer one.
+Heard Often applies built-in masking and up to 50 additional literal phrases. Use one phrase per line, each 1 to 160 characters long. Matching ignores case. Punctuation is literal, so a period matches a period. Include spelling variants separately. A short word may hide part of a longer one.
 
 Restricted mode looks for indicators including privacy markers, contact details, credentials, identity documents, payroll, financial details, medical information and custom masked phrases. The checks are heuristic and can miss sensitive information, especially in unfamiliar formats or languages. A mask can also hide text needed for a useful quote. Keep high-risk sources local if sending an excerpt would be unacceptable.
 
@@ -40,7 +40,7 @@ The policy stores custom phrases in the workspace database. Use project and clie
 
 ## Triage confidence
 
-Automatic triage can classify incoming written reports and prepare translations. It uses a score from 0 to 100 to decide whether a verified suggestion can be applied. The score adds points when the model’s label agrees with Sonora’s local classifier on the translation or original report.
+Automatic triage can classify incoming written reports and prepare translations. It uses a score from 0 to 100 to decide whether a verified suggestion can be applied. The score adds points when the model’s label agrees with Heard Often’s local classifier on the translation or original report.
 
 | Label | Agreement points |
 | --- | ---: |
@@ -53,7 +53,7 @@ An “Other” category or area earns no points for that field. The default thre
 
 ## Review and recovery
 
-Only eligible new written reports enter the queue. There is no automatic backfill. Sonora preserves original text, explicit classifications, routing decisions and reviewed work. Drafts below the threshold or in conflict go to **AI review**. Administrators and editors can inspect the proposed fields before applying or dismissing a draft. Approval to send a sensitive report is separate from accepting a draft. Theme merges, customer publication and ticket creation still require human action.
+Only eligible new written reports enter the queue. There is no automatic backfill. Heard Often preserves original text, explicit classifications, routing decisions and reviewed work. Drafts below the threshold or in conflict go to **AI review**. Administrators and editors can inspect the proposed fields before applying or dismissing a draft. Approval to send a sensitive report is separate from accepting a draft. Theme merges, customer publication and ticket creation still require human action.
 
 Pending jobs survive a restart. An interrupted call becomes a failed job. Check usage before retrying it. A retry reserves another attempt and sensitive requests require fresh approval. Changing the policy closes pending jobs, held approvals, failed retries and review drafts. An in-flight call can still be billed, but its results cannot be applied under the new policy. Restoring a backup closes outstanding jobs and switches saved policies to Local only.
 

@@ -261,7 +261,7 @@ export function Quality({ rows, settings }) {
       </Panel>
       <Panel title={'Possible repeated reports · ' + pairs.length} className="qa-wide">
         <p>
-          Sonora checks for matching words from the same customer or source link. An archived copy keeps its
+          Heard Often checks for matching words from the same customer or source link. An archived copy keeps its
           original details and can be restored. Different people can independently support the same theme.
         </p>
         {!pairs.length && <Empty title="No likely copies in this view" icon={CopyCheck} />}

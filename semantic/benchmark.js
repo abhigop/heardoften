@@ -24,7 +24,7 @@ async function benchmark() {
     anyAgrees: 0,
     noReferenceLabel: 0,
   }))
-  process.env.SONORA_SEMANTIC = '1'
+  process.env.HEARDOFTEN_SEMANTIC = '1'
   const start = performance.now()
   const model = await createSemantic()
   const init = performance.now() - start

@@ -1,4 +1,5 @@
 import { Worker } from 'node:worker_threads'
+import { setting } from './env.js'
 
 const maxPending = 5
 export const maxSemanticThemes = 64
@@ -70,9 +71,9 @@ function prepareItems(items) {
 
 /** Optional, process-local suggestions. Nothing is read or started until explicitly enabled. */
 export async function createSemantic() {
-  if (process.env.SONORA_SEMANTIC !== '1') return null
+  if (setting('SEMANTIC') !== '1') return null
   const worker = new Worker(new URL('../semantic/worker.js', import.meta.url), {
-    name: 'sonora-semantic',
+    name: 'heardoften-semantic',
     env: {},
     execArgv: [],
     resourceLimits: { maxOldGenerationSizeMb: 128 },

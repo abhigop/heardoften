@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Heard Often | Open-source customer feedback software</title>
+  <meta name="description" content="Bring feedback from 12 tools into one workspace. Group recurring issues, check who’s affected and follow up with customers. Open source and self-hosted.">
+  <link rel="canonical" href="https://heardoften.com/">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Heard Often">
+  <meta property="og:title" content="Heard Often — See what your customers keep asking for">
+  <meta property="og:description" content="Group feedback across channels and trace each recurring problem back to the people who reported it. Open source and self-hosted.">
+  <meta property="og:url" content="https://heardoften.com/">
+  <meta property="og:image" content="https://heardoften.com/assets/social.png">
+  <meta property="og:image:alt" content="Heard Often. See what your customers keep asking for.">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap nav">
+      <a class="wordmark" href="/" aria-label="Heard Often home"><img src="/favicon.svg" width="34" height="34" alt="">Heard Often</a>
+      <nav id="links" aria-label="Main">
+        <a href="#tour">Product tour</a>
+        <a href="#integrations">Integrations</a>
+        <a href="#ai-policy">AI controls</a>
+        <a href="#faq">FAQ</a>
+        <a class="github" href="https://github.com/abhigop/heardoften"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
+      </nav>
+      <a class="button small" href="#install">Get started</a>
+      <button class="icon-button menu" type="button" aria-expanded="false" aria-controls="links" aria-label="Navigation menu" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg></button>
+    </div>
+  </header>
+  <main id="main">
+    <div class="hero">
+      <div class="wrap split">
+        <div class="hero-copy">
+          <h1>See what your customers keep asking for.</h1>
+          <p>Heard Often brings support tickets, reviews and surveys together. Group repeat requests into one theme and see how many customers it affects.</p>
+          <div class="actions">
+            <a class="button" href="#tour">Explore the product <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#down"></use></svg></a>
+            <a class="button ghost" href="https://github.com/abhigop/heardoften"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> View on GitHub</a>
+          </div>
+          <p class="licence">Open source under the <a href="https://github.com/abhigop/heardoften/blob/main/LICENSE">MIT license</a>. Host it yourself.</p>
+        </div>
+        <div class="example" id="example">
+          <div class="exercise">
+            <div class="box-head">
+              <h2>Sample inbox</h2>
+              <button type="button" class="reset" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#reset"></use></svg> Reset</button>
+            </div>
+            <p id="prompt">Choose the reports about slow dashboards.</p>
+            <fieldset aria-describedby="prompt">
+              <legend class="sr">Reports in this theme</legend>
+              <label class="report">
+                <input type="checkbox" autocomplete="off" data-customer="Maya" data-issue="speed" checked disabled>
+                <span class="check"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg></span>
+                <span class="message">
+                  <span class="by"><strong>Maya</strong><span>Northstar</span><span class="app slack"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#slack"></use></svg> Slack</span></span>
+                  <span class="quote">Our dashboard takes a minute to load.</span>
+                </span>
+              </label>
+              <label class="report">
+                <input type="checkbox" autocomplete="off" data-customer="Leo" data-issue="speed" checked disabled>
+                <span class="check"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg></span>
+                <span class="message">
+                  <span class="by"><strong>Leo</strong><span>Acorn</span><span class="app intercom"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#intercom"></use></svg> Intercom</span></span>
+                  <span class="quote">I wait ages for charts on the dashboard.</span>
+                </span>
+              </label>
+              <label class="report">
+                <input type="checkbox" autocomplete="off" data-customer="Maya" data-issue="speed" disabled>
+                <span class="check"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg></span>
+                <span class="message">
+                  <span class="by"><strong>Maya</strong><span>Northstar</span><span class="app zendesk"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#zendesk"></use></svg> Zendesk</span></span>
+                  <span class="quote">Following up. The dashboard is still slow.</span>
+                </span>
+              </label>
+              <label class="report">
+                <input type="checkbox" autocomplete="off" data-customer="Sofia" data-issue="export" disabled>
+                <span class="check"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg></span>
+                <span class="message">
+                  <span class="by"><strong>Sofia</strong><span>Relay</span><span class="app hubspot"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#hubspot"></use></svg> HubSpot</span></span>
+                  <span class="quote">The dashboard opens, but the export is blank.</span>
+                </span>
+              </label>
+            </fieldset>
+            <div class="result">
+              <div class="theme"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#layers"></use></svg> Slow dashboard loading</div>
+              <output aria-live="polite" aria-atomic="true"><strong>2 reports</strong> from <strong>2 customers</strong></output>
+            </div>
+          </div>
+          <p class="hint" role="status" hidden>Add Maya’s follow-up and watch the customer count.</p>
+          <noscript><p>Maya wrote twice. Three reports from two people describe the same delay.</p></noscript>
+        </div>
+      </div>
+    </div>
+    <section id="integrations" class="wrap integrations" aria-label="Integrations">
+      <h2>Connects with</h2>
+      <ul><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#slack"></use></svg> Slack</li><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#intercom"></use></svg> Intercom</li><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#zendesk"></use></svg> Zendesk</li><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#hubspot"></use></svg> HubSpot</li><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linear"></use></svg> Linear</li><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#jira"></use></svg> Jira</li></ul>
+      <details id="sources">
+        <summary>All 12 sources <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg></summary>
+        <div class="source-body"><p>Connect Slack, Intercom, Zendesk, HubSpot, Linear, Jira Cloud, Freshdesk, Typeform, Google Sheets, GitHub Issues, the App Store and Google Play.</p>
+        <a href="https://github.com/abhigop/heardoften/blob/main/docs/connectors.md">Connection guide <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#external"></use></svg></a></div>
+      </details>
+    </section>
+    <section class="tour block" id="tour" aria-labelledby="tour-title">
+      <div class="wrap">
+        <h2 id="tour-title">From a first report to a shipped fix.</h2>
+        <p class="lead">Follow a recurring problem through a workspace filled with sample feedback.</p>
+        <div class="switch" role="group" aria-label="Product screens" hidden>
+          <button type="button" aria-pressed="true" data-screen="0">Overview</button>
+          <button type="button" aria-pressed="false" data-screen="1">Themes</button>
+          <button type="button" aria-pressed="false" data-screen="2">Planning</button>
+          <button type="button" aria-pressed="false" data-screen="3">Customer portal</button>
+        </div>
+        <div class="gallery">
+          <figure>
+            <a href="/assets/overview.png" aria-label="Enlarge Overview screenshot">
+              <img src="/assets/overview.png" alt="Dashboard showing changes in feedback volume, sentiment and the most reported issues." width="1440" height="970">
+              <span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#enlarge"></use></svg></span>
+            </a>
+            <figcaption><h3>Catch a change early</h3><p>Reports of slow dashboards climbed from 33 to 58 in the last 30 days. Open the theme to find out who’s affected.</p></figcaption>
+          </figure>
+          <figure>
+            <a href="/assets/theme.png" aria-label="Enlarge Themes screenshot">
+              <img src="/assets/theme.png" alt="A theme with linked customer feedback and supporting evidence." width="1440" height="970" loading="lazy">
+              <span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#enlarge"></use></svg></span>
+            </a>
+            <figcaption><h3>Read the original words</h3><p>Those 58 reports came from 49 customers across five sources. Read Maya’s account of missing half her stand-up while the dashboard loaded.</p></figcaption>
+          </figure>
+          <figure>
+            <a href="/assets/planning.png" aria-label="Enlarge Planning screenshot">
+              <img src="/assets/planning.png" alt="A planning view comparing reach, confidence, effort and available capacity." width="1440" height="970" loading="lazy">
+              <span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#enlarge"></use></svg></span>
+            </a>
+            <figcaption><h3>Decide what fits</h3><p>Fixing slow dashboards and mobile crashes would take six person-months. The team has three. Compare reach and effort before committing.</p></figcaption>
+          </figure>
+          <figure>
+            <a href="/assets/portal.png" aria-label="Enlarge Customer portal screenshot">
+              <img src="/assets/portal.png" alt="Public customer portal with requests, votes and progress updates." width="1440" height="970" loading="lazy">
+              <span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#enlarge"></use></svg></span>
+            </a>
+            <figcaption><h3>Tell customers what changed</h3><p>Publish progress on a request. Customers can vote, follow updates and come back to tell you if a fix worked.</p></figcaption>
+          </figure>
+        </div>
+        <a class="out" href="https://github.com/abhigop/heardoften/releases/latest/download/heardoften-guide.pdf"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#download"></use></svg> Download the illustrated guide (PDF)</a>
+        <dialog aria-labelledby="viewer-title">
+          <div class="box-head">
+            <strong id="viewer-title">Product screenshot</strong>
+            <a href="/assets/overview.png" target="_blank" rel="noopener">Full size <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#external"></use></svg></a>
+            <button class="icon-button" type="button" aria-label="Close screenshot" autofocus><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg></button>
+          </div>
+          <div class="zoom"></div>
+        </dialog>
+      </div>
+    </section>
+    <section class="policy block" id="ai-policy" aria-labelledby="policy-title">
+      <div class="wrap split">
+        <div>
+          <h2 id="policy-title">Choose what AI can see.</h2>
+          <p class="lead">Keep analysis on your own server or approve a provider once for your team. Decide which sources it can use and when a request needs review.</p>
+          <p>In this example, Slack is approved for AI, but CSV imports stay local. Try switching modes. The reports are fictional and stay in this browser.</p>
+          <a class="out" href="https://github.com/abhigop/heardoften/blob/main/docs/ai-policy.md">Read the AI policy guide <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#external"></use></svg></a>
+        </div>
+        <div class="policies">
+          <div role="group" aria-label="AI policy" class="switch" hidden>
+            <button type="button" aria-pressed="false" data-mode="0">Local only</button>
+            <button type="button" aria-pressed="false" data-mode="1">Automatic AI</button>
+            <button type="button" aria-pressed="true" data-mode="2">Restricted AI</button>
+          </div>
+          <noscript>Restricted AI</noscript>
+          <ul>
+            <li><div><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#slack"></use></svg> Slack <strong data-state="1">Sent automatically</strong></div>The dashboard takes a minute to load.</li>
+            <li><div><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#slack"></use></svg> Slack <strong data-state="2">Needs approval</strong></div>My payroll report is blank. Contact [email].</li>
+            <li><div><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#layers"></use></svg> CSV import <strong data-state="0">Stays local</strong></div>I need an export I can schedule.</li>
+          </ul>
+          <p class="policy-note" role="status">One report goes through. An admin reviews the masked payroll request first.</p>
+        </div>
+      </div>
+    </section>
+    <section id="install" class="install block" aria-labelledby="install-title">
+      <div class="wrap split">
+        <div>
+          <h2 id="install-title">Run Heard Often on your computer.</h2>
+          <p class="lead">Explore 667 sample reports with Node.js 24. Download the app or use Git and npm to run it from source. No API keys needed.</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/abhigop/heardoften/releases/latest/download/heardoften-runtime.zip"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#download"></use></svg> Download ZIP</a>
+            <a class="out" href="https://github.com/abhigop/heardoften/blob/main/docs/deploy.md">Set up a team <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#external"></use></svg></a>
+          </div>
+        </div>
+        <div class="setup">
+          <div class="commands">
+            <div class="box-head">
+              <span>Run from source</span>
+              <button type="button" class="copy" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#copy"></use></svg> <span role="status">Copy commands</span></button>
+            </div>
+            <pre><code>git clone https://github.com/abhigop/heardoften.git
+cd heardoften
+npm ci
+npm run build
+npm run demo</code></pre>
+          </div>
+          <p>Using the ZIP? Extract the folder and run <code>node server/main.js --demo</code> inside it. Open the address in your terminal. Use sample data only.</p>
+        </div>
+      </div>
+    </section>
+    <section id="faq" class="faq block" aria-labelledby="faq-title">
+      <div class="wrap">
+        <h2 id="faq-title">Common questions</h2>
+        <div>
+          <details><summary>Is Heard Often free? <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg></summary><p>Yes. The MIT license lets you use, change and host the software yourself. You cover your server costs and any paid services you choose to connect.</p></details>
+          <details><summary>Can I bring feedback from other sources? <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg></summary><p>Yes. Import a CSV or an interview transcript, add a customer portal, run a survey or send reports through the <a href="https://github.com/abhigop/heardoften/blob/main/docs/connectors.md">feedback API</a>.</p></details>
+          <details><summary>How does it tell a follow-up from a new customer? <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg></summary><p>Each report stays linked to its source. Reports from the same linked customer can appear together under a theme and count as one person. If identities differ across tools, check the matches before relying on the totals.</p></details>
+          <details><summary>Do I need an AI subscription? <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg></summary><p>No. Search, classification, grouping and weekly summaries work on your own server. You can add a local semantic model or configure an external provider for tasks such as translation.</p></details>
+          <details><summary>Does an admin approve every AI request? <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg></summary><p>No. After an admin saves a <a href="#ai-policy">workspace policy</a>, Automatic AI sends eligible masked requests. Restricted AI holds requests flagged as sensitive for review. You can also run entirely locally.</p></details>
+          <details><summary>Can I limit AI spending? <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg></summary><p>Set a monthly request cap and an estimated budget. Heard Often reserves a fixed amount per attempt and stops before exceeding either limit. Actual charges can differ, so set a spending cap with your provider too.</p></details>
+          <details><summary>How do I use it with a team? <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg></summary><p>Run a separate workspace behind HTTPS with persistent storage, create the first admin and invite teammates. Everyone in a workspace can see its feedback. Follow the <a href="https://github.com/abhigop/heardoften/blob/main/docs/deploy.md">team deployment guide</a> before adding real data.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="wordmark" href="/" aria-label="Heard Often home"><img src="/favicon.svg" width="34" height="34" alt="">Heard Often</a>
+      <div>Built by <a href="https://abhinandgopal.com/" rel="author">Abhinand Gopal</a></div>
+      <nav aria-label="Resources">
+        <a href="https://github.com/abhigop/heardoften"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
+        <a href="https://github.com/abhigop/heardoften/releases">Releases</a>
+        <a href="https://github.com/abhigop/heardoften/blob/main/CONTRIBUTING.md">Contribute</a>
+        <a href="https://github.com/abhigop/heardoften/blob/main/SECURITY.md">Security</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -224,7 +224,7 @@ function initialCopy(theme, items) {
       'Customer problem',
       title,
       '',
-      'Evidence in Sonora',
+      'Evidence in Heard Often',
       items.length +
         ' reports from ' +
         totalPeople(items) +

@@ -760,8 +760,8 @@ export function Overview() {
         <>
           <section className="start welcome-start">
             <SignalArt />
-            <img src="/sonora.svg" alt="" />
-            <h2>Bring your first customer voices into Sonora</h2>
+            <img src="/heardoften.svg" alt="" />
+            <h2>Bring your first customer voices into Heard Often</h2>
             <p>Capture a conversation or connect a source. Related reports will appear together in Themes.</p>
             <div className="actions">
               <Btn icon={Plug} onClick={() => go('integrations')}>

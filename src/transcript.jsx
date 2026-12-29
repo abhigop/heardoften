@@ -126,7 +126,7 @@ function PasteCall({ raw, setRaw, details, setDetails, run, busy, setError }) {
             'Paste text or drop a TXT, VTT or SRT file…\n\n[00:05] Interviewer: What took the most time?\n[00:09] Customer: I had to re-enter every expense.'
           }
         />
-        <small>Up to 1 MB. You’ll choose the speakers and quotes before anything is sent to Sonora.</small>
+        <small>Up to 1 MB. You’ll choose the speakers and quotes before anything is sent to Heard Often.</small>
       </div>
       <div className="formgrid">
         <Field label="Call name">

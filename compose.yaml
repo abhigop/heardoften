@@ -1,3 +1,4 @@
+# Keep the project name and volume mount stable for existing installations.
 name: sonora
 services:
   app:
@@ -9,7 +10,7 @@ services:
       PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN to the exact HTTPS origin of your private proxy}"
     ports:
       - target: 47839
-        published: "${SONORA_PORT:-47839}"
+        published: "${HEARDOFTEN_PORT:-${SONORA_PORT:-47839}}"
         host_ip: 127.0.0.1
         protocol: tcp
     volumes:

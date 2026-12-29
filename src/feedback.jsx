@@ -136,7 +136,7 @@ export function exportFeedback(rows, byId, members) {
       ratingValue: f.rating?.value,
       ratingMax: f.rating?.max,
     })),
-    'sonora-feedback',
+    'heardoften-feedback',
   )
 }
 export function AddFeedback({ onClose, themeId }) {
@@ -165,7 +165,7 @@ export function AddFeedback({ onClose, themeId }) {
         <div className="formbody">
           <Field
             label="Feedback"
-            help="Sonora suggests a category, area, sentiment and urgency, then looks for a matching theme."
+            help="Heard Often suggests a category, area, sentiment and urgency, then looks for a matching theme."
           >
             <textarea
               data-focus
@@ -402,7 +402,7 @@ export function ImportCSV({ onClose }) {
               Choose a CSV with up to 500 rows. Include feedback text or a rating type and value. Supported
               types include NPS, CSAT, CES, Stars and Score.
             </p>
-            <Btn className="fit" icon={FileDown} onClick={() => download([template], 'sonora-template')}>
+            <Btn className="fit" icon={FileDown} onClick={() => download([template], 'heardoften-template')}>
               Download template
             </Btn>
             <Field
@@ -1171,7 +1171,7 @@ export function Feedback() {
           )}
           {!archived && (
             <Option icon={MessageCircleQuestion} onClick={() => go('ask', filters)}>
-              Ask Sonora
+              Ask Heard Often
             </Option>
           )}
           <Option

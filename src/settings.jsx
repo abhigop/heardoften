@@ -960,7 +960,7 @@ export function Integrations() {
 export function Help({ onClose }) {
   const { go, auth } = useApp()
   return (
-    <Modal title="Using Sonora" onClose={onClose}>
+    <Modal title="Using Heard Often" onClose={onClose}>
       <div className="formbody help">
         {auth.demo && (
           <div className="notice">
@@ -993,7 +993,7 @@ export function Help({ onClose }) {
         <h3>Follow up</h3>
         <p>
           Set a due date and open My work to prepare a reply, log contact or schedule another check-in. Portal
-          customers can confirm a fix on their private receipt. Sonora sends no email.
+          customers can confirm a fix on their private receipt. Heard Often sends no email.
         </p>
         <h3>Listen directly</h3>
         <p>
@@ -1002,13 +1002,23 @@ export function Help({ onClose }) {
         </p>
         <h3>Ask and verify</h3>
         <p>
-          Ask Sonora searches written evidence and shows the original quotes. In Insights, compare groups or
+          Ask Heard Often searches written evidence and shows the original quotes. In Insights, compare groups or
           check data quality. In My work, track your due dates, mentions and followed themes.
         </p>
         <h3>Shortcuts</h3>
         <p>
           Ctrl or ⌘ + K to search reports or jump to actions · Arrow keys and Enter to open · N to add
           feedback · J and K to move through a filtered inbox report by report · Escape to close
+        </p>
+        <h3>About Heard Often</h3>
+        <p>
+          <a href="https://heardoften.com/" target="_blank" rel="noopener noreferrer">
+            Product website
+          </a>{' '}
+          ·{' '}
+          <a href="https://github.com/abhigop/heardoften" target="_blank" rel="noopener noreferrer">
+            Source code and documentation on GitHub
+          </a>
         </p>
       </div>
       <footer className="foot">

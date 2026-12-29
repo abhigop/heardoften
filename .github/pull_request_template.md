@@ -1,4 +1,4 @@
-## What changes for someone using Sonora?
+## What changes for someone using Heard Often?
 
 <!-- Explain the problem, the result and any linked issue. -->
 

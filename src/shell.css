@@ -248,6 +248,9 @@
 }
 .sidebar .brand {
   color: #fcfcff;
+  font-size: 20px;
+  gap: 7px;
+  white-space: nowrap;
   font-weight: 655;
   letter-spacing: -0.043em;
 }

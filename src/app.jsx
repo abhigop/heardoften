@@ -104,7 +104,7 @@ const menu = [
   ['themes', 'Themes', Layers],
   ['customers', 'Customers', UsersRound],
   ['insights', 'Insights', ChartNoAxesCombined],
-  ['ask', 'Ask Sonora', MessageCircleQuestion],
+  ['ask', 'Ask Heard Often', MessageCircleQuestion],
   ['ai-review', 'AI review', ClipboardList],
 ]
 const collect = [
@@ -192,7 +192,7 @@ function Sidebar({ expanded, toggle, collapsed, collapse }) {
       {expanded && <button className="scrim" onClick={() => toggle(false)} aria-label="Close sidebar" />}
       <aside className={'sidebar ' + (expanded ? 'expanded' : '')}>
         <div className="logorow">
-          <button className="home" aria-label="Sonora overview" onClick={() => go('overview')}>
+          <button className="home" aria-label="Heard Often overview" onClick={() => go('overview')}>
             <Logo />
           </button>
           <IconBtn
@@ -290,7 +290,7 @@ function combine(rows, incoming) {
   const updates = new Map(incoming.map((r) => [r.id, r]))
   return [...rows.filter((r) => !updates.has(r.id)), ...incoming]
 }
-function Sonora() {
+function HeardOften() {
   const [auth, authenticate] = useState(null),
     [state, set] = useState(blank)
   const [route, routeTo] = useState(readRoute)
@@ -412,7 +412,7 @@ function Sonora() {
     }
   }, [refresh, auth])
   useEffect(() => {
-    document.title = (titles[page] || 'Workspace') + ' · Sonora'
+    document.title = (titles[page] || 'Workspace') + ' · Heard Often'
     const key = (e) => {
       if (!user || token || modal || document.querySelector('dialog[open]')) return
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -579,6 +579,6 @@ function Entry() {
   if (page === 'reset') return <ResetPassword key={publicPage} token={token} />
   if (page === 'portal') return <CustomerPortal key={publicPage} token={token} />
   if (page === 'survey') return <SurveyForm key={publicPage} token={token} />
-  return <Sonora />
+  return <HeardOften />
 }
 createRoot(document.getElementById('root')).render(<Entry />)

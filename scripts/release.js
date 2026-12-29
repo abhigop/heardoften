@@ -19,11 +19,11 @@ const names = [
   'package.json',
   'package-lock.json',
   'README.md',
-  'output/pdf/sonora-guide.pdf',
+  'output/pdf/heardoften-guide.pdf',
   'Dockerfile',
   'compose.yaml',
-  'Open Sonora.cmd',
-  'Stop Sonora.cmd',
+  'Open Heard Often.cmd',
+  'Stop Heard Often.cmd',
   'Start Team.cmd',
   'semantic/.gitignore',
 ]
@@ -43,13 +43,13 @@ for (const root of [
       names.push(root + '/' + f.name)
   }
 }
-const items = Object.fromEntries(names.sort().map((name) => ['sonora/' + name, readFileSync(name)]))
+const items = Object.fromEntries(names.sort().map((name) => ['heardoften/' + name, readFileSync(name)]))
 const bytes = zipSync(items, { level: 9, mtime: new Date(2026, 0, 1) })
 const copy = unzipSync(bytes)
 assert.deepEqual(Object.keys(copy), Object.keys(items))
 for (const name of Object.keys(copy)) assert.ok(items[name].equals(copy[name]))
 mkdirSync('release', { recursive: true })
-const output = 'release/sonora-source.zip'
+const output = 'release/heardoften-source.zip'
 writeFileSync(output, bytes)
 console.log(names.length + ' files, ' + bytes.length + ' bytes, verified round trip. ' + output)
 console.log('SHA-256 ' + createHash('sha256').update(bytes).digest('hex'))

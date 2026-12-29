@@ -316,7 +316,7 @@ function Limits({ draft, change }) {
         <b className="aip-cap">Up to {fmt(Math.min(policy.monthlyLimit, possible))} requests per month</b>
       )}
       <p>
-        Sonora reserves the same amount for every attempt. Actual provider charges can differ. Set a spending
+        Heard Often reserves the same amount for every attempt. Actual provider charges can differ. Set a spending
         cap with your provider too.
       </p>
     </Panel>
@@ -417,7 +417,7 @@ function PolicyForm({ snapshot, reload, saving, error, submit }) {
           {!providers.length && (
             <p>
               External modes are unavailable. Ask your server operator to configure a provider and restart
-              Sonora.
+              Heard Often.
             </p>
           )}
           {local && (
@@ -529,7 +529,7 @@ function PolicyForm({ snapshot, reload, saving, error, submit }) {
                       ? 'Sensitive requests need admin approval.'
                       : 'Eligible reports go through without admin review.'}
                   </b>{' '}
-                  Sonora masks known names, contact details and your chosen phrases. It can miss sensitive
+                  Heard Often masks known names, contact details and your chosen phrases. It can miss sensitive
                   information.
                   {form.mode === 'restricted' && ' A match on your phrases also triggers review.'}
                 </p>

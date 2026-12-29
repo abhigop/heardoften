@@ -78,7 +78,7 @@ export async function request(fetch, url, { headers, body, form }) {
         method: body || form ? 'POST' : 'GET',
         headers: {
           Accept: 'application/json',
-          'User-Agent': 'Sonora-Feedback/1.0',
+          'User-Agent': 'HeardOften-Feedback/2.2',
           ...(body && { 'Content-Type': 'application/json' }),
           ...(form && { 'Content-Type': 'application/x-www-form-urlencoded' }),
           ...headers,

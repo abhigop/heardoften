@@ -2,7 +2,7 @@
 
 ## Find and share the right reports
 
-Use **Feedback** for precise searches and **Ask Sonora** for a research question. Ctrl+K or ⌘+K opens workspace search, which also finds actions, companies, saved views and themes. Use the sliders inside the inbox search box to test a search, see the result count and set calendar dates. Both dates are inclusive in the browser's local time. A rolling range includes the partial day today.
+Use **Feedback** for precise searches and **Ask Heard Often** for a research question. Ctrl+K or ⌘+K opens workspace search, which also finds actions, companies, saved views and themes. Use the sliders inside the inbox search box to test a search, see the result count and set calendar dates. Both dates are inclusive in the browser's local time. A rolling range includes the partial day today.
 
 | Query | What it finds |
 | --- | --- |

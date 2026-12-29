@@ -101,7 +101,7 @@ function Evidence({ items, request, close, choose }) {
       <div className="formbody">
         <p>
           {pick
-            ? 'Review each excerpt for private details. Sonora masks common emails, phone numbers and links.'
+            ? 'Review each excerpt for private details. Heard Often masks common emails, phone numbers and links.'
             : 'These are the reports counted at the time of the brief. Open a report to see its current state.'}
         </p>
         {ids.slice(0, limit).map((id) => {
@@ -156,8 +156,8 @@ function Report({ report: r, select, choose, locked, inspect }) {
     <article className="br-paper">
       <header>
         <div className="br-brand">
-          <img width="24" height="24" src="/sonora.svg" alt="" />
-          Sonora{' '}
+          <img width="24" height="24" src="/heardoften.svg" alt="" />
+          Heard Often{' '}
           <span>
             {' '}
             / {auth.workspace?.name}

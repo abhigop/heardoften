@@ -55,7 +55,7 @@ const team = createApp({
     deliveries.push({ url, options })
     return Response.json({ number: 27 }, { status: 201 })
   },
-  analystEnv: { SONORA_ANALYST: 'mini-codex' },
+  analystEnv: { HEARDOFTEN_ANALYST: 'mini-codex' },
   loadMini,
 })
 const server = team.app.listen(0, '127.0.0.1')
@@ -130,7 +130,7 @@ try {
   ])
     await field(label).fill(value)
   await hit('Create workspace')
-  await see('Bring your first customer voices into Sonora')
+  await see('Bring your first customer voices into Heard Often')
   assert.equal((await space()).feedback.length, 0)
   await shot('empty')
   await goto('feedback?q=factures')

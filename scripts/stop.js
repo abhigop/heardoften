@@ -13,7 +13,7 @@ try {
     body: JSON.stringify({ token }),
     redirect: 'error',
   })
-  console.log(res.ok ? 'Sonora stopped.' : 'The server did not accept this stop request.')
+  console.log(res.ok ? 'Heard Often stopped.' : 'The server did not accept this stop request.')
 } catch {
-  console.log('No running local Sonora instance found.')
+  console.log('No running local Heard Often instance found.')
 }

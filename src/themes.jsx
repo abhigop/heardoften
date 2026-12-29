@@ -449,7 +449,7 @@ export function ThemeDetail({ item: t, onClose }) {
               icon={MessageCircleQuestion}
               onClick={() => go('ask', { ...(scoped ? applied : {}), themeId: [t.id] })}
             >
-              Ask Sonora
+              Ask Heard Often
             </Btn>
             <CopyButton kind="small" value={makeBrief(t, rows, members, impact)}>
               Copy brief

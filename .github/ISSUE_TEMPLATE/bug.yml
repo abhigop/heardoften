@@ -12,7 +12,7 @@ body:
     attributes:
       label: Which version and environment did you use?
       description: Include the release or commit, operating system, Node.js version and browser if relevant.
-      placeholder: Sonora 2.0.0, Windows, Node.js 24, Chrome, demo mode
+      placeholder: Heard Often 2.2.0, Windows, Node.js 24, Chrome, demo mode
     validations:
       required: true
   - type: textarea

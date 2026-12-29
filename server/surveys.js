@@ -118,7 +118,7 @@ function seedDemo(store, space) {
         neutralQuestion: 'What would make you more likely to recommend us?',
         positiveQuestion: 'What would you tell a colleague about our product?',
       },
-      'Sonora',
+      'Heard Often',
       samples,
     )
     for (const f of samples) {
