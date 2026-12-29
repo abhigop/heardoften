@@ -615,6 +615,26 @@
 .ask-triage .note {
   font-size: 12px;
 }
+.ask-policy-note,
+.ask-disclosure-body h3,
+.ask-disclosure-body p {
+  overflow-wrap: anywhere;
+}
+.ask-triage .ask-policy-note,
+.group-actions .ask-policy-note {
+  flex-basis: 100%;
+  line-height: 1.5;
+}
+.ask-disclosure-body p.ask-flag {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff6e3;
+  color: #804400;
+}
+.ask-disclosure .btn.primary[href] {
+  text-decoration: none;
+}
 .ask-triage .errorbox {
   flex-basis: 100%;
 }

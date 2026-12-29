@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url'
 import { createAuth } from './auth.js'
 import { openStore } from './store.js'
 import { routes, seedWorkspace } from './workflow.js'
-import { analystRoutes, availableAnalyst } from './analyst.js'
+import { analystRoutes } from './analyst.js'
+import { createAiQueue } from './ai-queue.js'
 import { surveyRoutes } from './surveys.js'
 import { portalRoutes } from './portal.js'
 import { briefRoutes } from './briefs.js'
@@ -23,6 +24,7 @@ export function createApp({
   key = randomBytes(32),
   fetch,
   autoSync = true,
+  autoAi = true,
   semantic = null,
   analystEnv = process.env,
   loadMini,
@@ -70,8 +72,9 @@ export function createApp({
   accountRoutes(app, store, auth, { demo })
   surveyRoutes(app, store, auth, { demo })
   portalRoutes(app, store, auth, { demo })
-  analystRoutes(app, store, auth, { semantic, demo, env: analystEnv, loadMini })
-  routes(app, store, auth, semantic, availableAnalyst(analystEnv, demo))
+  const analyst = analystRoutes(app, store, auth, { semantic, demo, env: analystEnv, loadMini, fetch })
+  const ai = createAiQueue(app, store, auth, analyst, { auto: autoAi, demo })
+  routes(app, store, auth, semantic, (user) => ({ ...analyst.access(user), aiCount: ai.count(user) }))
   deliveryRoutes(app, store, auth, { key, demo, fetch })
   const sync = sources(app, store, auth, { key, fetch, autoSync })
   app.use('/api', (_, res) => res.status(404).json({ error: 'Endpoint not found.' }))
@@ -93,7 +96,9 @@ export function createApp({
   return {
     app,
     store,
+    ai,
     close() {
+      ai.stop()
       sync.stop()
       store.db.close()
     },

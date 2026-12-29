@@ -1,3 +1,5 @@
+import { createPolicy, maskLiterals } from './ai-policy.js'
+import { simulate } from './ai-simulator.js'
 import { groupTask, groupingQuestion, verifyGroups } from './grouping.js'
 import { isAbsolute } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -749,55 +751,204 @@ export function analystRoutes(
     clock = () => Date.now(),
   } = {},
 ) {
-  const config = providerConfig(env, demo)
-  const generate = createGenerator(config, env, loadMini, fetch)
+  const providers = demo
+    ? [{ provider: 'simulator', model: 'Local rehearsal' }]
+    : [
+        ...new Set([
+          env.SONORA_ANALYST,
+          ...(env.SONORA_ANALYST_PROVIDERS || '').split(',').map((s) => s.trim()),
+        ]),
+      ]
+        .filter(Boolean)
+        .map((name) => providerConfig({ ...env, SONORA_ANALYST: name }, false))
+        .filter(Boolean)
+  const policy = createPolicy(store, { providers, demo, clock })
+  const generators = new Map(
+    providers.map((p) => [p.provider, demo ? simulate : createGenerator(p, env, loadMini, fetch)]),
+  )
+  const access = (user) => {
+    const p = policy.read(user.workspaceId)
+    const config = providers.find((c) => c.provider === p.provider && c.model === p.model)
+    const allowed =
+      p.mode !== 'local' && !!config && (user.role === 'admin' || (user.role === 'editor' && p.allowEditors))
+    return {
+      aiPolicyVersion: p.version,
+      analyst: allowed,
+      aiProvider: allowed ? config : null,
+      aiMode: p.mode === 'local' ? 'local' : p.version ? p.mode : 'legacy',
+      aiSimulated: demo,
+    }
+  }
   const pending = new Map()
   const forget = (ticket) => {
     clearTimeout(pending.get(ticket)?.timer)
     pending.delete(ticket)
   }
   let running = false
-  const assertEnabled = () => {
-    if (!config) fail('External analysis is disabled on this server.', 403)
-  }
-  const reviewed = (ticket, user, purpose) => {
-    const entry = pending.get(ticket)
-    if (
-      !entry ||
-      entry.purpose !== purpose ||
-      entry.userId !== user.id ||
-      entry.space !== user.workspaceId ||
-      entry.expiresAt <= clock()
-    )
-      fail('Preview these reports again before sending them.', 409)
-    return entry
-  }
-  const issue = (res, user, input, refs, purpose, masks = 0) => {
-    if (JSON.stringify(input).length > 50000)
-      fail('The redacted text is too long for analysis. Use manual review.')
-    const ticket = uid()
-    const expiresAt = clock() + expiry
-    for (const [id, entry] of pending) if (entry.expiresAt <= clock()) forget(id)
-    if (pending.size >= 100) forget(pending.keys().next().value)
-    const timer = setTimeout(() => pending.delete(ticket), expiry).unref()
-    pending.set(ticket, {
-      input,
-      refs,
-      expiresAt,
-      space: user.workspaceId,
-      userId: user.id,
-      timer,
-      masks,
-      purpose,
-    })
-    res.json({ ticket, expiresAt, provider: config, input, masks, purpose })
-  }
-  const resolve = (scope, ref) => {
+  let stopped = false
+  let activeController
+  function resolve(scope, ref) {
     const item = scope.requireRecord('feedback', ref.id, ref.version)
     if (item.archived || item.scoreOnly || !item.text?.trim())
       fail('A selected report is no longer available. Refresh the analysis.', 409)
     return item
   }
+  function prepare(user, refs, purpose, question, background = false) {
+    const scope = store.scope(user.workspaceId)
+    const rows = refs.map((r) => resolve(scope, r))
+    const current = policy.read(scope.space)
+    const text =
+      purpose === 'triage'
+        ? triageQuestion
+        : purpose === 'group'
+          ? groupingQuestion
+          : clean(question, 500, true, 'Question')
+    const masked = rows.map((r) => ({ ...r, text: maskLiterals(r.text, current.masks) }))
+    const input = disclosure(
+      masked,
+      maskLiterals(text, current.masks),
+      accountIndex(scope.list('account')),
+      purpose,
+    )
+    const result = policy.inspect(user, rows, input, purpose, background)
+    const decision = !current.version
+      ? 'confirm'
+      : current.mode === 'restricted' && result.sensitive
+        ? user.role === 'admin' && !background
+          ? 'confirm'
+          : 'approval'
+        : 'automatic'
+    if (JSON.stringify(result.input).length > 50000)
+      fail('The redacted text is too long for analysis. Use manual review.')
+    return {
+      purpose,
+      refs,
+      decision,
+      reasons: result.reasons,
+      policyVersion: current.version,
+      provider: result.config,
+      input: result.input,
+      background,
+    }
+  }
+  function validate(user, entry) {
+    const scope = store.scope(user.workspaceId)
+    const records = entry.refs.map((ref) => resolve(scope, ref))
+    const current = policy.read(scope.space)
+    if (
+      current.version !== entry.policyVersion ||
+      current.provider !== entry.provider.provider ||
+      current.model !== entry.provider.model
+    )
+      fail('The AI policy changed. Start a new request.', 409)
+    const checked = policy.inspect(user, records, entry.input, entry.purpose, entry.background)
+    if (JSON.stringify(checked.input) !== JSON.stringify(entry.input))
+      fail('Masking rules changed. Preview the request again.', 409)
+    if (current.mode === 'restricted' && checked.sensitive && entry.decision === 'automatic')
+      fail('This request now needs approval. Preview it again.', 409)
+    return { records, current }
+  }
+  async function execute(user, entry, { res, approved = false } = {}) {
+    if (stopped) fail('The analysis service is stopping.', 503)
+    if (running) fail('An analysis is in progress. Wait for it to finish.', 429)
+    if (entry.decision !== 'automatic' && !approved) fail('Administrator approval is required.', 403)
+    const { records, current } = validate(user, entry)
+    const { input, purpose, provider } = entry
+    const generate = generators.get(provider.provider)
+    if (!generate) fail('The provider is unavailable.', 403)
+    const event = policy.begin(user, current, purpose, records.length)
+    const controller = new AbortController()
+    activeController = controller
+    const abort = () => controller.abort()
+    const timer = setTimeout(abort, deadline)
+    res?.once('close', abort)
+    running = true
+    try {
+      let output
+      try {
+        output = await generate(input, controller.signal, purpose)
+      } catch (error) {
+        const code = error?.code
+        if (code === 'AUTH_REQUIRED')
+          fail('Ask the server operator to sign in to the configured Mini CLI.', 502)
+        if (['NOT_INSTALLED', 'UNSUPPORTED_CLI', 'ERR_MODULE_NOT_FOUND'].includes(code))
+          fail('Mini is unavailable. Check the module and CLI installation.', 502)
+        if (code === 'BILLING_CONFLICT')
+          fail('Mini stopped because the server has a conflicting billing configuration.', 502)
+        if (['USAGE_LIMIT', 'PLAN_UNAVAILABLE', 'MODEL_UNAVAILABLE'].includes(code))
+          fail('Model access or usage limit reached. No fallback was used.', 502)
+        fail('Analysis unavailable. Check the configured provider and its usage before retrying.', 502)
+      }
+      if (stopped || controller.signal.aborted) fail('Analysis was interrupted.', 502)
+      validate(user, entry)
+      let result
+      if (purpose === 'group') result = { groups: verifyGroups(output, input, records) }
+      else if (purpose === 'triage') result = { draft: verifyTriage(output, input, records[0]) }
+      else {
+        if (demo)
+          output.findings = output.findings.filter((f) => {
+            try {
+              verified({ findings: [f] }, input, records)
+              return true
+            } catch {
+              return false
+            }
+          })
+        result = { findings: verified(output, input, records) }
+      }
+      policy.finish(event, 'completed', 'Response verified.')
+      return { ...result, provider }
+    } catch (error) {
+      if (!stopped) policy.finish(event, 'failed', 'Response unavailable, invalid or stale.')
+      throw error
+    } finally {
+      running = false
+      activeController = null
+      clearTimeout(timer)
+      res?.off('close', abort)
+    }
+  }
+  const reviewed = (ticket, user, purpose) => {
+    const item = pending.get(ticket)
+    if (
+      !item ||
+      item.purpose !== purpose ||
+      item.userId !== user.id ||
+      item.space !== user.workspaceId ||
+      item.expiresAt <= clock()
+    )
+      fail('Preview these reports again before sending them.', 409)
+    validate(user, item.entry)
+    return item.entry
+  }
+  const issue = (res, user, entry) => {
+    const ticket = uid(),
+      expiresAt = clock() + expiry
+    for (const [id, item] of pending) if (item.expiresAt <= clock()) forget(id)
+    if (pending.size >= 100) forget(pending.keys().next().value)
+    const timer = setTimeout(() => pending.delete(ticket), expiry).unref()
+    pending.set(ticket, {
+      entry,
+      expiresAt,
+      userId: user.id,
+      space: user.workspaceId,
+      purpose: entry.purpose,
+      timer,
+    })
+    const { provider, input, masks = 0, purpose, reasons, decision } = entry
+    res.json({
+      ticket,
+      expiresAt,
+      provider,
+      policyVersion: entry.policyVersion,
+      input,
+      masks,
+      purpose,
+      reasons,
+      decision,
+    })
+  }
+  const write = auth.requireEditor || auth.requireAdmin
   app.post('/api/analyst/research', auth.requireUser, async (req, res) => {
     const result = await research(
       store.scope(req.user.workspaceId),
@@ -806,20 +957,17 @@ export function analystRoutes(
       semantic,
       clock(),
     )
-    res.json({ ...result, provider: req.user.role === 'admin' ? config : null })
+    res.json({ ...result, provider: access(req.user).aiProvider })
   })
-  app.post('/api/analyst/preview', auth.requireAdmin, (req, res) => {
-    assertEnabled()
-    const scope = store.scope(req.user.workspaceId)
+  app.post('/api/analyst/preview', write, (req, res) => {
     const { question, selection, ticket, hide } = asObject(req.body)
     const purpose = purposeOf(req.body.purpose)
     if (ticket !== undefined) {
       const entry = reviewed(ticket, req.user, purpose)
-      if (entry.masks >= 20) fail('Too many phrases. Return to the brief and choose fewer reports.')
-      for (const ref of entry.refs) resolve(scope, ref)
-      const masked = maskPhrase(entry.input, hide)
+      if ((entry.masks || 0) >= 20) fail('Too many phrases. Return to the brief and choose fewer reports.')
+      const input = maskPhrase(entry.input, hide)
       forget(ticket)
-      return issue(res, req.user, masked, entry.refs, purpose, entry.masks + 1)
+      return issue(res, req.user, { ...entry, input, masks: (entry.masks || 0) + 1 })
     }
     if (!Array.isArray(selection) || !selection.length || selection.length > maxSelection)
       fail('Select up to eight reports.')
@@ -830,63 +978,36 @@ export function analystRoutes(
       if (typeof id !== 'string' || !Number.isSafeInteger(version)) fail('Choose a current report.')
       return { id, version }
     })
-    if (new Set(refs.map((r) => r.id)).size !== refs.length) fail('Select each report once.')
-    const input = disclosure(
-      refs.map((ref) => resolve(scope, ref)),
-      purpose === 'triage'
-        ? triageQuestion
-        : purpose === 'group'
-          ? groupingQuestion
-          : clean(question, 500, true, 'Question'),
-      accountIndex(scope.list('account')),
-      purpose,
-    )
-    issue(res, req.user, input, refs, purpose)
+    if (new Set(refs.map((ref) => ref.id)).size !== refs.length) fail('Select each report once.')
+    issue(res, req.user, prepare(req.user, refs, purpose, question))
   })
-  app.post('/api/analyst/synthesize', auth.requireAdmin, async (req, res) => {
-    assertEnabled()
-    const scope = store.scope(req.user.workspaceId)
+  app.post('/api/analyst/synthesize', write, async (req, res) => {
     const { ticket, confirmed } = asObject(req.body)
-    if (confirmed !== true) fail('Confirm the disclosure before sending anything.')
     const entry = reviewed(ticket, req.user, purposeOf(req.body.purpose))
+    if (entry.decision === 'approval') fail('Send this request to an administrator for approval.', 403)
+    if (entry.decision === 'confirm' && (confirmed !== true || req.user.role !== 'admin'))
+      fail('Confirm the disclosure before sending anything.')
     if (running) fail('An analysis is in progress. Wait for it to finish.', 429)
     forget(ticket)
-    const records = entry.refs.map((ref) => resolve(scope, ref))
-    const controller = new AbortController()
-    const abort = () => controller.abort()
-    const timer = setTimeout(abort, deadline)
-    res.once('close', abort)
-    let output
-    running = true
-    try {
-      output = await generate(entry.input, controller.signal, entry.purpose)
-    } catch (error) {
-      // Show only application-owned text. SDK diagnostics, paths and credentials
-      // are host details and must never be forwarded to a browser.
-      const code = error?.code
-      if (code === 'AUTH_REQUIRED')
-        fail('Ask the server operator to sign in to the configured Mini CLI.', 502)
-      if (['NOT_INSTALLED', 'UNSUPPORTED_CLI', 'ERR_MODULE_NOT_FOUND'].includes(code))
-        fail('Ask the server operator to check the Mini module and CLI installation.', 502)
-      if (code === 'BILLING_CONFLICT')
-        fail('Mini stopped because the server has a conflicting billing configuration.', 502)
-      if (['USAGE_LIMIT', 'PLAN_UNAVAILABLE', 'MODEL_UNAVAILABLE'].includes(code))
-        fail('The selected model or plan is unavailable. Check provider usage. No fallback was used.', 502)
-      fail(
-        'Analysis unavailable. Check the configured provider and its usage before trying again. No retry was sent.',
-        502,
-      )
-    } finally {
-      running = false
-      clearTimeout(timer)
-      res.off('close', abort)
-    }
-    for (const ref of entry.refs) resolve(scope, ref)
-    if (entry.purpose === 'group')
-      return res.json({ groups: verifyGroups(output, entry.input, records), provider: config })
-    if (entry.purpose === 'triage')
-      return res.json({ draft: verifyTriage(output, entry.input, records[0]), provider: config })
-    const findings = verified(output, entry.input, records)
-    res.json({ findings, provider: config })
+    res.json(await execute(req.user, entry, { res, approved: entry.decision === 'confirm' }))
   })
+  return {
+    policy,
+    access,
+    prepare,
+    validate,
+    execute,
+    busy: () => running,
+    submit(user, body) {
+      const entry = reviewed(body.ticket, user, purposeOf(body.purpose))
+      if (entry.decision !== 'approval') fail('This request does not need a separate approval.')
+      forget(body.ticket)
+      return entry
+    },
+    stop() {
+      stopped = true
+      activeController?.abort()
+      for (const ticket of pending.keys()) forget(ticket)
+    },
+  }
 }

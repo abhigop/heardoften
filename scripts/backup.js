@@ -24,7 +24,7 @@ const usage = `Sonora team database
 Backups use DATA_DIR/team/sonora.sqlite and default to DATA_DIR/backups.
 Keep the original team/encryption.key or SONORA_KEY separately. For restores
 with encrypted connections, provide it in NEW_DATA_DIR/team or SONORA_KEY.
-Restores expire sessions, close invites and pause all connections, portals and surveys.`
+Restores expire sessions, close invites, stop queued AI requests and pause connections, portals and surveys.`
 
 function assertUnused(path) {
   for (const suffix of ['', '-wal', '-shm', '-journal']) {
@@ -126,6 +126,13 @@ function prepareRecovery(db, destination) {
   if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='auth_recovery'").get())
     db.exec('UPDATE auth_recovery SET closed_at=unixepoch()*1000 WHERE closed_at IS NULL')
   if (trackers) db.exec('UPDATE delivery_targets SET enabled=0,version=version+1')
+  if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='ai_policy'").get())
+    db.exec(`UPDATE ai_policy SET version=version+1,
+      data=json_set(data,'$.mode','local','$.autoTriage',json('false'),'$.allowEditors',json('false'),'$.version',version+1)`)
+  if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='ai_jobs'").get())
+    db.exec(`UPDATE ai_jobs SET status='skipped',version=version+1,
+      data=json_remove(json_set(data,'$.reason','Restore closed this request.'),'$.entry','$.output')
+      WHERE status IN ('pending','approval','processing','failed','review')`)
   if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='voice_portals'").get())
     db.exec('UPDATE voice_portals SET enabled=0,version=version+1 WHERE enabled=1')
   const paused = db

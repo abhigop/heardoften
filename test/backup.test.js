@@ -61,6 +61,8 @@ async function serve(root, key) {
     setupToken,
     key,
     autoSync: false,
+    analystEnv: { SONORA_ANALYST: 'mini-codex' },
+    autoAi: false,
     fetch: () => assert.fail('No provider calls are expected during backup or recovery.'),
   })
   const server = workspace.app.listen(0, '127.0.0.1')
@@ -112,7 +114,16 @@ test('live WAL backup captures committed work, verifies the key and restores a s
     const survey = (await live.call('surveys', 200, undefined, cookie)).data.campaigns[0]
     assert.equal(survey.active, true)
     live.db.exec('PRAGMA wal_autocheckpoint=0; PRAGMA wal_checkpoint(TRUNCATE)')
+    const { policy } = (await live.call('ai/policy', 200, undefined, cookie)).data
+    await live.call(
+      'ai/policy',
+      200,
+      { confirmed: true, policy: { ...policy, mode: 'automatic', autoTriage: true, sources: ['manual'] } },
+      cookie,
+      'PUT',
+    )
     const feedback = await live.call('feedback', 200, { text: 'Can we have weekly task summaries?' }, cookie)
+    assert.equal((await live.call('ai/review', 200, undefined, cookie)).data.counts.pending, 1)
     assert.ok(statSync(dbPath(root) + '-wal').size > 0, 'Committed feedback is in WAL')
 
     // A separate connection should only see committed feedback during an open write.
@@ -174,6 +185,9 @@ test('live WAL backup captures committed work, verifies the key and restores a s
       await recovered.call('auth/invite-info', 410, { token: invite.data.token })
       const admin = await recovered.call('auth/login', 200, account)
       const workspace = await recovered.call('workspace', 200, undefined, admin.cookie)
+      assert.equal(workspace.data.aiMode, 'local')
+      assert.equal((await recovered.call('ai/review', 200, undefined, admin.cookie)).data.counts.skipped, 1)
+      assert.equal((await live.call('ai/review', 200, undefined, cookie)).data.counts.pending, 1)
       assert.equal(workspace.data.feedback[0].text, feedback.data.text)
       const { data } = await recovered.call('sources', 200, undefined, admin.cookie)
       const oldLink = (await recovered.call('portal', 200, undefined, admin.cookie)).data.portal

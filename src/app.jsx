@@ -31,6 +31,9 @@ import {
 import { PortalAdmin, CustomerPortal } from './portal.jsx'
 import { Surveys, SurveyForm } from './surveys.jsx'
 import { Analyst } from './analyst.jsx'
+import { AiPolicy } from './ai-policy.jsx'
+import { AiReview } from './ai-review.jsx'
+import { ShieldCheck, ClipboardList } from 'lucide-react'
 import { Transcript } from './transcript.jsx'
 import { MessageCircleQuestion, MessagesSquare, ListChecks } from 'lucide-react'
 import { MyWork } from './work.jsx'
@@ -62,6 +65,8 @@ const screens = {
   overview: Overview,
   work: MyWork,
   ask: Analyst,
+  automation: AiPolicy,
+  'ai-review': AiReview,
   collect: PortalAdmin,
   surveys: Surveys,
   insights: Analysis,
@@ -100,6 +105,7 @@ const menu = [
   ['customers', 'Customers', UsersRound],
   ['insights', 'Insights', ChartNoAxesCombined],
   ['ask', 'Ask Sonora', MessageCircleQuestion],
+  ['ai-review', 'AI review', ClipboardList],
 ]
 const collect = [
   ['collect', 'Customer portal', MessagesSquare],
@@ -108,6 +114,7 @@ const collect = [
 ]
 const settings = [
   ['routing', 'Routing', Workflow],
+  ['automation', 'AI policy', ShieldCheck],
   ['team', 'Team', UserRoundCog],
   ['help', 'Help & shortcuts', HelpCircle],
 ]
@@ -158,7 +165,7 @@ function href(page, filters = {}, detail) {
   return '#/' + page + (params.size ? '?' + params : '')
 }
 function Sidebar({ expanded, toggle, collapsed, collapse }) {
-  const { auth, user, views, feedback, page, filters, go, show, edit } = useApp()
+  const { auth, user, views, feedback, page, filters, go, show, edit, admin, aiCount } = useApp()
   const workCount = workQueues(useApp()).count
   const unreviewed = feedback.filter((f) => !f.reviewed).length
   const nav = ([key, label, Icon]) => (
@@ -175,6 +182,7 @@ function Sidebar({ expanded, toggle, collapsed, collapse }) {
     >
       <Icon />
       <span>{label}</span>
+      {key === 'ai-review' && aiCount > 0 && <small title="Requests needing attention">{aiCount}</small>}
       {key === 'work' && workCount > 0 && <small title="Updates and overdue follow-ups">{workCount}</small>}
       {key === 'feedback' && !!unreviewed && <small title={unreviewed + ' need review'}>{unreviewed}</small>}
     </button>
@@ -208,7 +216,7 @@ function Sidebar({ expanded, toggle, collapsed, collapse }) {
           <kbd>{navigator.platform.includes('Mac') ? '⌘ K' : 'Ctrl K'}</kbd>
         </button>
         <div className="navscroll">
-          <nav aria-label="Workspace">{menu.map(nav)}</nav>
+          <nav aria-label="Workspace">{menu.filter(([key]) => key !== 'ai-review' || edit).map(nav)}</nav>
           <nav aria-label="Collect" className="collect-nav">
             <div className="nav-label">Collect</div>
             {collect.map(nav)}
@@ -252,7 +260,7 @@ function Sidebar({ expanded, toggle, collapsed, collapse }) {
           </div>
         </div>
         <nav className="lower" aria-label="Administration">
-          {settings.map(nav)}
+          {settings.filter(([key]) => key !== 'automation' || admin).map(nav)}
         </nav>
         <button
           className="profile"
@@ -474,7 +482,8 @@ function Sonora() {
           : v,
       ),
   ]
-  const Page = screens[page],
+  const Page =
+      (page === 'automation' && !admin) || (page === 'ai-review' && !edit) ? Overview : screens[page],
     Dialog = modal && dialogs[modal.type]
   const closeDetail = () => go(page, filters, null, true)
   const openTheme = (id) => go(page, filters, ['themes', id])
@@ -493,6 +502,11 @@ function Sonora() {
     members: state.members,
     accounts: state.accounts || [],
     analyst: !!state.analyst,
+    aiPolicyVersion: state.aiPolicyVersion,
+    aiProvider: state.aiProvider,
+    aiMode: state.aiMode,
+    aiSimulated: state.aiSimulated,
+    aiCount: state.aiCount,
     work: state.work || { watches: [], mentions: [] },
     views,
     rules: state.rules,

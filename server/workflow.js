@@ -340,7 +340,16 @@ export function ingest(
           followUp: trusted && item.followUp === 'Requested' ? 'Requested' : 'None',
           ...overrides,
           supplied: Object.keys(overrides).filter((k) =>
-            ['ownerId', 'themeId', 'area', 'category', 'urgency'].includes(k),
+            [
+              'ownerId',
+              'themeId',
+              'area',
+              'category',
+              'urgency',
+              'sentiment',
+              'translation',
+              'tags',
+            ].includes(k),
           ),
         }
         catalog ??= getCatalog(s)
@@ -373,7 +382,13 @@ export function ingest(
       }
     }
     const created = results.filter((r) => !r.duplicate).length
-    for (const r of results) r.themeId = s.get('feedback', r.id).themeId
+    const added = []
+    for (const r of results) {
+      const current = s.get('feedback', r.id)
+      r.themeId = current.themeId
+      if (!r.duplicate) added.push(current)
+    }
+    if (added.length) store.queueFeedback?.(space, added)
     return { created, duplicates: results.length - created, results }
   })
 }
@@ -387,7 +402,9 @@ function patchItem(s, before, patch, actor) {
       ...new Set([
         ...before.supplied,
         ...Object.keys(patch).filter((k) =>
-          ['ownerId', 'themeId', 'area', 'category', 'urgency'].includes(k),
+          ['ownerId', 'themeId', 'area', 'category', 'urgency', 'sentiment', 'translation', 'tags'].includes(
+            k,
+          ),
         ),
       ]),
     ]
@@ -461,7 +478,9 @@ export function routes(app, store, auth, semantic = null, analyst = false) {
       work: workState(db, req.user),
       rules: rulesFor(s),
       semantic: !!semantic,
-      analyst: !!analyst && req.user.role === 'admin',
+      ...(typeof analyst === 'function'
+        ? analyst(req.user)
+        : { analyst: !!analyst && req.user.role === 'admin' }),
     })
   })
   app.post('/api/discovery/selection', write, async (req, res) => {

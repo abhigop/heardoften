@@ -31,6 +31,8 @@ import { Briefs } from './briefs.jsx'
 import { Outcomes } from './outcomes.jsx'
 import { Comparison } from './compare.jsx'
 import { Quality } from './quality.jsx'
+import { WeeklyDigest } from './digest.jsx'
+import { emergingIssues } from '../shared/digest.js'
 import { accountIndex, accountImpact, accountKey } from '../shared/accounts.js'
 import { exportFeedback } from './feedback.jsx'
 
@@ -63,6 +65,33 @@ function rate(v, n) {
   return n ? Math.round((100 * v) / n) + '%' : '—'
 }
 export function Analysis() {
+  const { filters, setFilters } = useApp()
+  const tabs = (
+    <div className="tabs insight-tabs">
+      {[
+        [undefined, 'Breakdown'],
+        ['digest', 'Weekly digest'],
+        ['compare', 'Compare groups'],
+        ['outcomes', 'Release outcomes'],
+        ['quality', 'Data quality'],
+        ['briefs', 'Briefs'],
+      ].map(([value, label]) => (
+        <button
+          key={label}
+          className={filters.tab === value ? 'active' : ''}
+          aria-pressed={filters.tab === value}
+          onClick={() =>
+            setFilters({ ...filters, tab: value, scope: value === filters.tab ? filters.scope : undefined })
+          }
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+  return filters.tab === 'digest' ? <WeeklyDigest tabs={tabs} /> : <Insights tabs={tabs} />
+}
+function Insights({ tabs }) {
   const { user, go, filters, setFilters, feedback, byId, members, openTheme } = useApp()
   const { accounts, show } = useApp()
   const index = accountIndex(accounts)
@@ -125,6 +154,7 @@ export function Analysis() {
   const high = rows.filter((f) => ['High', 'Critical'].includes(f.urgency))
   const issues = rows.filter((f) => f.sentiment === 'Negative')
   const hot = [...stats].filter((s) => s.delta > 0 && s.people >= 2).sort((a, b) => b.delta - a.delta)[0]
+  const issue = !tab && emergingIssues(rows, prev, byId, filters.themeId)[0]
   const period = dateLabel(current[0]) + ' – ' + dateLabel(current[1] - 1, true)
   const parts = Object.entries(filters)
     .filter(([k, v]) => k !== 'days' && Array.isArray(v) && v.length)
@@ -213,23 +243,7 @@ export function Analysis() {
           </CopyButton>
         )}
       </Header>
-      <div className="tabs insight-tabs">
-        {[
-          [undefined, 'Breakdown'],
-          ['compare', 'Compare groups'],
-          ['outcomes', 'Release outcomes'],
-          ['quality', 'Data quality'],
-          ['briefs', 'Briefs'],
-        ].map(([value, label]) => (
-          <button
-            key={label}
-            className={tab === value ? 'active' : ''}
-            onClick={() => setFilters({ ...filters, tab: value })}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {tabs}
       {!['outcomes', 'briefs'].includes(tab) && <Chips filters={filters} set={setFilters} />}
       {tab === 'briefs' ? (
         <Briefs key={filters.brief || 'new'} />
@@ -265,6 +279,16 @@ export function Analysis() {
               <b>{fmt(high.length)}</b> High or critical <ChevronRight />
             </button>
           </div>
+          {issue && (
+            <button className="issue-alert" onClick={() => openTheme(issue.id)}>
+              <ArrowUpRight />
+              <span>
+                <b>Emerging issue · {issue.title}</b> grew from {fmt(issue.previous)} to {fmt(issue.reports)}{' '}
+                problem reports across {fmt(issue.people)} identified customers. Check the evidence.
+              </span>
+              <ChevronRight />
+            </button>
+          )}
           <div className="toolbar insightbar">
             <span>Group by</span>
             <Select

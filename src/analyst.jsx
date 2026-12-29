@@ -51,8 +51,14 @@ const providerLabels = {
   'mini-codex': 'T3 Mini · Codex',
   'mini-claude': 'T3 Mini · Claude',
   openrouter: 'OpenRouter',
+  simulator: 'Local simulation',
 }
-const label = (provider) => providerLabels[provider.provider] + ' · ' + provider.model
+const label = (provider) =>
+  provider?.provider === 'simulator'
+    ? providerLabels.simulator
+    : [providerLabels[provider?.provider] || 'Configured AI provider', provider?.model]
+        .filter(Boolean)
+        .join(' · ')
 const directLink = (id) => location.origin + location.pathname + '#/feedback/' + encodeURIComponent(id)
 const questionForTheme = 'Summarize this feedback'
 const prompts = [
@@ -140,7 +146,7 @@ function StartingPoints({ scope, ask }) {
 // Keep disclosure and writing separate. Only the checked, edited fields below
 // ever enter the ordinary version-checked feedback update.
 const triageFields = ['category', 'urgency', 'area', 'sentiment']
-function TriageReview({ item, draft, close }) {
+function TriageReview({ item, draft, close, simulated }) {
   const { options, save } = useApp()
   const { run, busy, error } = useJob()
   const [values, setValues] = useState(() =>
@@ -186,8 +192,8 @@ function TriageReview({ item, draft, close }) {
     <Modal title="Review translation and labels" onClose={close} wide className="ask-review">
       <div className="ask-disclosure-body">
         <p>
-          AI draft · {draft.language}. Check the meaning, names and numbers. Your original report stays
-          intact.
+          {simulated ? 'Simulated draft' : 'AI draft'} · {draft.language}. Check the meaning, names and
+          numbers. Your original report stays intact.
         </p>
         {stale && <ErrorBox error="The report changed. Close this draft and review the latest version." />}
         <div className="ask-translation">
@@ -260,38 +266,28 @@ function TriageReview({ item, draft, close }) {
 }
 
 export function TriageAssist({ item }) {
-  const { admin, analyst, auth } = useApp()
-  const [preview, setPreview] = useState(null)
   const [draft, setDraft] = useState(null)
-  const { run, busy, error } = useJob()
-  if (!admin || !analyst || auth?.demo || !item?.text?.trim() || item.archived || item.scoreOnly) return null
-  const prepare = () =>
-    run(async () => {
-      setPreview(
-        await api('/analyst/preview', {
-          purpose: 'triage',
-          selection: [{ id: item.id, version: item.version }],
-        }),
-      )
-    })
+  const ai = useAiAction('triage', setDraft)
+  if (!ai.available || !item?.text?.trim() || item.archived || item.scoreOnly) return null
   return (
     <div className="ask-triage">
-      <Btn kind="tinted" className="small" icon={Sparkles} busy={busy} onClick={prepare}>
+      <Btn
+        kind="tinted"
+        className="small"
+        icon={Sparkles}
+        busy={ai.busy}
+        onClick={() => ai.begin({ selection: [{ id: item.id, version: item.version }] })}
+        aria-describedby="ask-triage-note"
+      >
         Translate &amp; classify
       </Btn>
-      <span className="note">Preview before sharing with AI</span>
-      <ErrorBox error={error} />
-      {preview && (
-        <Preview
-          preview={preview}
-          close={() => setPreview(null)}
-          complete={(result) => {
-            setPreview(null)
-            setDraft(result)
-          }}
-        />
+      <span className="note ask-policy-note" id="ask-triage-note">
+        {ai.note}
+      </span>
+      {ai.dialog}
+      {draft && (
+        <TriageReview item={item} draft={draft} simulated={ai.simulated} close={() => setDraft(null)} />
       )}
-      {draft && <TriageReview item={item} draft={draft} close={() => setDraft(null)} />}
     </div>
   )
 }
@@ -594,19 +590,142 @@ function Quotation({ evidence, row, caption, onToggle, checked, disabled }) {
   )
 }
 
-export function Preview({ preview: initial, close, complete }) {
+async function synthesize(preview, confirmed, signal) {
+  const { purpose, ticket } = preview
+  let response
+  try {
+    response = await fetch('/api/analyst/synthesize', {
+      method: 'POST',
+      signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ purpose, ticket, confirmed }),
+    })
+  } catch {
+    throw Error('The request was interrupted. Check AI activity before trying again.')
+  }
+  const result = await response.json().catch(() => ({}))
+  const value = purpose === 'triage' ? result.draft : purpose === 'group' ? result.groups : result.findings
+  if (!response.ok || (purpose === 'triage' ? !value : !Array.isArray(value)))
+    throw Error(result.error || 'Could not verify the result. Check AI activity before trying again.')
+  return value
+}
+
+// A provider call can only start from a user action. Never dispatch from an effect:
+// navigation, polling or a second render must not repeat a billable request.
+export function useAiAction(purpose, complete, reportedProvider) {
+  const { analyst, aiMode, aiProvider, aiSimulated, aiPolicyVersion } = useApp()
+  const provider = reportedProvider ?? aiProvider
+  const legacy = !aiMode || aiMode === 'legacy'
+  const simulated = !!aiSimulated || provider?.provider === 'simulator'
+  const subject =
+    purpose === 'triage'
+      ? 'the full masked comment'
+      : purpose === 'research'
+        ? 'the masked question and excerpts'
+        : 'masked excerpts'
+  const note = simulated
+    ? 'Local simulation. No data leaves Sonora.'
+    : legacy
+      ? 'Review the masked text before sharing with ' + label(provider) + '.'
+      : 'Sends ' +
+        subject +
+        ' to ' +
+        label(provider) +
+        '. Masking can miss personal details.' +
+        (aiMode === 'restricted' ? ' Flagged requests need admin approval.' : '')
+  const [preview, setPreview] = useState(null)
+  const [step, setStep] = useState('')
+  const request = useRef(null)
+  const { run, busy, error } = useJob()
+  const close = () => {
+    request.current?.abort()
+    setPreview(null)
+    setStep('')
+  }
+  useEffect(() => () => request.current?.abort(), [])
+  const finish = (result) => {
+    close()
+    complete(result, simulated)
+  }
+  const begin = (body) => {
+    if (busy || request.current || !analyst) return
+    const controller = new AbortController()
+    const { signal } = controller
+    request.current = controller
+    setStep('Checking workspace policy')
+    run(async () => {
+      try {
+        const checked = await api('/analyst/preview', { ...body, purpose })
+        if (signal.aborted) return
+        if (!['automatic', 'approval', 'confirm'].includes(checked.decision ?? 'confirm'))
+          throw Error('Sonora could not verify the workspace policy. Refresh the page and try again.')
+        if (checked.decision !== 'automatic') {
+          setStep('')
+          setPreview(checked)
+          return
+        }
+        // The button must still describe the active policy. The server also
+        // checks for changes between issuing the ticket and invoking the model.
+        if (
+          legacy ||
+          !Number.isInteger(aiPolicyVersion) ||
+          aiPolicyVersion <= 0 ||
+          checked.policyVersion !== aiPolicyVersion ||
+          !provider ||
+          checked.provider?.provider !== provider.provider ||
+          checked.provider?.model !== provider.model
+        )
+          throw Error('The AI policy changed. Refresh Sonora and check the provider before continuing.')
+        setStep(simulated ? 'Running local simulation' : 'Analyzing with AI')
+        const result = await synthesize(checked, false, signal)
+        if (!signal.aborted) finish(result)
+      } finally {
+        request.current = null
+      }
+    })
+  }
+  const dialog = preview ? (
+    <Preview preview={preview} close={close} complete={finish} />
+  ) : step ? (
+    <Modal title={error ? 'Could not complete analysis' : step} onClose={close} className="ask-disclosure">
+      <div className="ask-disclosure-body">
+        {error ? (
+          <ErrorBox error={error} />
+        ) : (
+          <p role="status">
+            {step === 'Checking workspace policy'
+              ? 'Checking the source and applying privacy rules before processing.'
+              : simulated
+                ? 'Processing fictional feedback locally.'
+                : label(provider) +
+                  ' is processing your request. Closing this dialog cannot recall data already sent.'}
+          </p>
+        )}
+      </div>
+      <footer className="foot">
+        <Btn onClick={close}>{busy ? 'Stop waiting' : 'Close'}</Btn>
+      </footer>
+    </Modal>
+  ) : null
+  return { available: !!analyst, legacy, simulated, note, busy, begin, dialog }
+}
+
+function Preview({ preview: initial, close, complete }) {
   const grouping = initial.purpose === 'group'
   const [preview, update] = useState(initial)
   const triage = preview.purpose === 'triage'
   const [phrase, edit] = useState('')
   const masking = useJob()
   const [checked, check] = useState(false)
+  const [queued, setQueued] = useState(false)
+  const approval = preview.decision === 'approval'
+  const simulated = preview.provider?.provider === 'simulator'
   const { busy, error, run } = useJob()
   const request = useRef(null)
   useEffect(() => () => request.current?.abort(), [])
   const mask = (e) => {
     e.preventDefault()
-    if (!phrase.trim() || busy || error) return
+    if (!phrase.trim() || busy || error || request.current) return
     check(false)
     masking.run(async () => {
       update(
@@ -618,35 +737,47 @@ export function Preview({ preview: initial, close, complete }) {
   const pendingMask = masking.busy || !!phrase.trim()
   const send = () =>
     run(async () => {
-      if (!checked || error || pendingMask) return
+      if ((!approval && !checked) || error || pendingMask || request.current) return
       request.current = new AbortController()
-      let response
-      try {
-        response = await fetch('/api/analyst/synthesize', {
-          method: 'POST',
-          signal: request.current.signal,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ purpose: preview.purpose, ticket: preview.ticket, confirmed: true }),
-        })
-      } catch {
-        throw Error('The request was interrupted. Check provider usage before trying again.')
+      if (approval) {
+        const response = await api('/ai/request', { purpose: preview.purpose, ticket: preview.ticket })
+        if (!response?.id) throw Error('Check AI review to see if the request was received.')
+        setQueued(true)
+        return
       }
-      const result = await response.json().catch(() => ({}))
-      if (
-        !response.ok ||
-        (triage ? !result.draft : !Array.isArray(grouping ? result.groups : result.findings))
-      )
-        throw Error(result.error || 'Could not verify the result. Check provider usage before trying again.')
-      complete(triage ? result.draft : grouping ? result.groups : result.findings)
+      const { signal } = request.current
+      const result = await synthesize(preview, true, signal)
+      if (!signal.aborted) complete(result)
     })
+  if (queued)
+    return (
+      <Modal title="Approval requested" onClose={close} className="ask-disclosure">
+        <div className="ask-disclosure-body">
+          <p role="status">
+            {simulated
+              ? 'Your simulation is waiting for an administrator.'
+              : 'An administrator needs to approve the masked text before it goes to the provider.'}{' '}
+            Track the request and read the result in AI review.
+          </p>
+        </div>
+        <footer className="foot">
+          <Btn onClick={close}>Done</Btn>
+          <a className="btn primary" href="#/ai-review">
+            Open AI review
+          </a>
+        </footer>
+      </Modal>
+    )
   return (
     <Modal
       title={
-        triage
-          ? 'Preview translation request'
-          : grouping
-            ? 'Preview theme analysis'
-            : 'Review external analysis'
+        approval
+          ? 'Request admin approval'
+          : triage
+            ? 'Preview translation request'
+            : grouping
+              ? 'Preview theme analysis'
+              : 'Review external analysis'
       }
       onClose={close}
       wide
@@ -655,11 +786,14 @@ export function Preview({ preview: initial, close, complete }) {
       <div className="ask-disclosure-body">
         <h3>{label(preview.provider)}</h3>
         <p>
-          This is the customer data that will leave Sonora. Automatic redaction can miss private information.
-          {triage || grouping
-            ? 'Hide sensitive phrases before sharing. The result is a draft you can edit.'
-            : 'Hide sensitive phrases or return to the brief to remove a report.'}
+          {simulated
+            ? 'This local simulation sends nothing outside Sonora.'
+            : approval
+              ? 'An administrator will review this request before any text goes to the provider.'
+              : 'This is the text the provider will receive. Automatic masking can miss personal details.'}{' '}
+          Hide any additional sensitive phrases before continuing.
         </p>
+        {!!preview.reasons?.length && <p className="ask-flag">{preview.reasons.join(' · ')}</p>}
         <div
           className="ask-preview"
           tabIndex={0}
@@ -700,19 +834,26 @@ export function Preview({ preview: initial, close, complete }) {
             {quantity(preview.masks, 'phrase')} hidden in this preview. Check the updated text before sharing.
           </p>
         )}
-        <label className="ask-check">
-          <input
-            type="checkbox"
-            checked={checked}
-            disabled={busy || !!error || pendingMask}
-            onChange={(e) => check(e.target.checked)}
-          />
-          I’ve checked the text and approve sharing it with this provider. Usage may count toward plan limits
-          or incur charges.
-        </label>
+        {!approval && (
+          <label className="ask-check">
+            <input
+              type="checkbox"
+              checked={checked}
+              disabled={busy || !!error || pendingMask}
+              onChange={(e) => check(e.target.checked)}
+            />
+            {simulated
+              ? 'I’ve checked the text and approve this simulation.'
+              : 'I’ve checked the text and approve sharing it with this provider. Usage may count toward plan limits or incur charges.'}
+          </label>
+        )}
         {busy && (
           <p role="status">
-            Analyzing the selected text. Closing this dialog cannot retract data already sent.
+            {approval
+              ? 'Sending the request to AI review.'
+              : simulated
+                ? 'Running a local simulation.'
+                : 'Analyzing the selected text. Closing this dialog cannot retract data already sent.'}
           </p>
         )}
         <ErrorBox error={error} />
@@ -723,11 +864,19 @@ export function Preview({ preview: initial, close, complete }) {
         <Btn
           kind="primary"
           icon={Sparkles}
-          disabled={!checked || !!error || pendingMask}
+          disabled={(!approval && !checked) || !!error || pendingMask}
           busy={busy}
           onClick={send}
         >
-          {triage ? 'Send for translation' : grouping ? 'Send for grouping' : 'Send for analysis'}
+          {approval
+            ? 'Request approval'
+            : simulated
+              ? 'Run simulation'
+              : triage
+                ? 'Send for translation'
+                : grouping
+                  ? 'Send for grouping'
+                  : 'Send for analysis'}
         </Btn>
       </footer>
     </Modal>
@@ -899,7 +1048,7 @@ function Evidence({ report, rows, selection, toggle, browse, setBrowse, anchor }
 }
 
 function ResearchReport({ report, scope, reset, refresh }) {
-  const { byId, feedback, openTheme, openFeedback, members, admin, accounts } = useApp()
+  const { byId, feedback, openTheme, openFeedback, members, accounts } = useApp()
   const rows = useMemo(() => {
     const names = new Map([...accountIndex(accounts)].map(([key, account]) => [key, account.name]))
     return new Map(
@@ -932,9 +1081,8 @@ function ResearchReport({ report, scope, reset, refresh }) {
       .flatMap((t) => [t.quote, t.contrary || (topics.length === 1 && t.additional)].filter(Boolean))
     return initial.slice(0, 8)
   })
-  const [preview, setPreview] = useState(null)
   const [findings, setFindings] = useState(null)
-  const { run, busy, error } = useJob()
+  const ai = useAiAction('research', setFindings, report.provider)
   const anchor = useRef(null)
   const [sequence, advance] = useState(0)
   const inspect = (filters = {}) => {
@@ -966,14 +1114,10 @@ function ResearchReport({ report, scope, reset, refresh }) {
     findings?.some((e) => !current(e)) ||
     report.ids.some((id) => !rows.has(id)) ||
     (topic && [topic.quote, topic.contrary, topic.additional].filter(Boolean).some((e) => !current(e)))
-  const showPreview = () =>
-    run(async () => {
-      setPreview(
-        await api('/analyst/preview', {
-          question: report.question,
-          selection: selection.map(({ id, version }) => ({ id, version })),
-        }),
-      )
+  const analyze = () =>
+    ai.begin({
+      question: report.question,
+      selection: selection.map(({ id, version }) => ({ id, version })),
     })
   const brief = reportText(report, topics, scopeText, rows, selection, findings || [])
   const maxCount = topics.reduce((max, t) => Math.max(max, Math.abs(weight(t))), 1)
@@ -1192,15 +1336,16 @@ function ResearchReport({ report, scope, reset, refresh }) {
                 <Btn disabled={!!stale} icon={FileDown} onClick={() => download(brief)}>
                   Download
                 </Btn>
-                {admin && report.provider && (
+                {ai.available && report.provider && (
                   <Btn
                     kind="primary"
-                    onClick={showPreview}
+                    onClick={analyze}
                     icon={Sparkles}
-                    busy={busy}
+                    busy={ai.busy}
+                    aria-describedby="ask-research-note"
                     disabled={!selection.length || !!stale}
                   >
-                    Review for AI
+                    {ai.legacy ? 'Review for AI' : 'Analyze with AI'}
                   </Btn>
                 )}
               </div>
@@ -1221,15 +1366,17 @@ function ResearchReport({ report, scope, reset, refresh }) {
                 )}
               </details>
             )}
-            <ErrorBox error={error} />
-            {admin && report.provider && (
-              <p className="note">
-                Optional analysis via {label(report.provider)}. Review the redacted text before sending.
+            {ai.available && report.provider && (
+              <p className="note ask-policy-note" id="ask-research-note">
+                {ai.note}
               </p>
             )}
             {findings && !stale && (
               <div className="ask-findings">
-                <h3>AI interpretation · Check each finding against its quote</h3>
+                <h3>
+                  {ai.simulated ? 'Simulated findings' : 'AI interpretation'} · Check each finding against its
+                  quote
+                </h3>
                 {!findings.length && <p>The selected excerpts did not support a finding.</p>}
                 {findings.map((f) => (
                   <button type="button" key={f.id} onClick={() => openFeedback(f.id)}>
@@ -1259,16 +1406,7 @@ function ResearchReport({ report, scope, reset, refresh }) {
           setBrowse={setBrowse}
         />
       )}
-      {preview && (
-        <Preview
-          preview={preview}
-          close={() => setPreview(null)}
-          complete={(results) => {
-            setFindings(results)
-            setPreview(null)
-          }}
-        />
-      )}
+      {ai.dialog}
     </div>
   )
 }
@@ -1374,7 +1512,7 @@ export function Analyst() {
       </form>
       <div className="ask-privacy">
         <ShieldCheck size={14} />
-        Search stays inside this workspace. No feedback is sent to an AI provider automatically.
+        Search runs locally. Asking a question here does not send it to an AI provider.
       </div>
       {!question ? (
         <StartingPoints scope={scope} ask={submit} />

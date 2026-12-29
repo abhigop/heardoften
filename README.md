@@ -81,7 +81,15 @@ Stop a foreground instance with Ctrl+C. For a detached local team server use `np
 
 The English classifier, routing, report search and evidence retrieval run locally by default. The optional [local semantic model](docs/semantic.md) adds meaning-based suggestions and needs a separate download. If it is absent, matching falls back to the built-in classifier.
 
-For a private deployment, an operator can set `SONORA_ANALYST` to `mini-codex`, `mini-claude` or `openrouter`. The [analyst guide](docs/analyst.md) covers credentials, model choice, masks and limitations. Mini requires a separately installed runtime, `SONORA_MINI_PATH` and a provisioned CLI. OpenRouter requires an approved model and key. The team admin reviews the exact proposed payload and explicitly confirms each external request. Company names, personal details and sensitive text may still be present. Check the preview and the provider's terms. A provider can charge for usage. Demo mode keeps external model calls disabled.
+For a private deployment, an operator can set `SONORA_ANALYST` to `mini-codex`, `mini-claude` or `openrouter`. The [analyst guide](docs/analyst.md) covers credentials, model choice, masks and limitations. Mini requires a separately installed runtime, `SONORA_MINI_PATH` and a provisioned CLI. OpenRouter requires an approved model and key. An administrator sets a [workspace AI policy](docs/ai-policy.md) once. Automatic AI processes eligible masked feedback without a separate approval. Restricted AI holds potentially sensitive excerpts. In Local only, nothing is sent to a model provider. Masking can miss personal information. The demo uses an offline simulator only.
+
+### Try the automation safely
+
+1. Open [AI policy](http://127.0.0.1:47838/#/automation) in the fictional demo. Choose **Restricted AI**, select **Manual entries**, leave automatic triage enabled and confirm the simulated policy.
+2. Choose **Add two sample reports**. In [AI review](http://127.0.0.1:47838/#/ai-review), the crash report runs automatically. A payroll request waits for an admin. Inspect its masked text and approve or dismiss it. Check **AI policy → Activity log** for the outcome.
+3. Explore the [weekly digest](http://127.0.0.1:47838/#/insights?tab=digest). It compares completed weeks, flags emerging issues and links back to the evidence. [How the digest works](docs/digest.md).
+
+In a team workspace, approve the provider, sources, editor access, masks and monthly limits before enabling automation. Only new eligible reports enter the persistent queue. A fixed reserve per attempt limits dispatches. Actual charges can differ, so use a provider spending cap too. [Review and recovery](docs/ai-policy.md) cover uncertain drafts, interruptions and policy changes.
 
 ## Collect feedback
 
@@ -122,6 +130,7 @@ Built by [Abhinand Gopal](https://abhinandgopal.com/) and released under the [MI
 - `npm run check` builds the UI and runs the Node tests, including auth, ingestion, scheduling, matching, conflict handling and backup recovery.
 - `npm run test:browser -- --axe` uses installed Google Chrome and separate in-memory servers for the product walkthrough, mobile layouts, two independent sessions and accessibility checks.
 - `npm run test:journeys -- --axe` covers customer and PM workflows including receipts, surveys, imports, search, follow-ups, group review, planning and print.
+- `npm run test:ai -- --axe` exercises three AI policies, approval, simulation, the digest, mobile layouts and accessibility offline.
 - `npm run test:team -- --axe` checks a fresh private workspace, customer isolation, consent, translation, group approval, ticket creation and account recovery using simulated external services.
 - `npm run test:scale` checks a 10,000-report synthetic workspace with concurrent sessions. All browser checks expect an installed Google Chrome.
 - `npm run backup` snapshots the team database and prints a checksum. Retain the original encryption key separately and test the [restore procedure](docs/deploy.md).

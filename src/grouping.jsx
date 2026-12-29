@@ -1,22 +1,23 @@
 import { useEffect, useState } from 'react'
 import { Sparkles, Layers, Check, SearchCheck } from 'lucide-react'
 import { useApp, api, Modal, Btn, Field, ErrorBox, useJob, SourceIcon, Empty, refs } from './ui.jsx'
-import { Preview } from './analyst.jsx'
+import { useAiAction } from './analyst.jsx'
 import { totalPeople } from '../shared/model.js'
 import './grouping.css'
 export function Grouping({ items, onClose, clear }) {
-  const { analyst, semantic, save, openTheme, go, themes, feedback } = useApp()
+  const { semantic, save, openTheme, go, themes, feedback } = useApp()
   const { busy, error, run, setError } = useJob()
   const [groups, show] = useState(null),
-    [preview, review] = useState(null),
     [method, label] = useState('')
+  const ai = useAiAction('group', (proposals, simulated) =>
+    display(proposals, (simulated ? 'Simulated proposals' : 'AI proposals') + ' · Exact excerpts verified'),
+  )
   const lookup = new Map(items.map((f) => [f.id, f]))
   const versions = new Map(feedback.map((f) => [f.id, f.version]))
   const stale = items.some((f) => versions.get(f.id) !== f.version)
   function display(proposals, name) {
     show(proposals.map((g) => ({ ...g, approved: false, omit: [] })))
     label(name)
-    review(null)
   }
   function local() {
     run(async () => {
@@ -60,14 +61,7 @@ export function Grouping({ items, onClose, clear }) {
       if (result.ids.length === 1) openTheme(result.ids[0])
       else go('themes')
     })
-  if (preview)
-    return (
-      <Preview
-        preview={preview}
-        close={() => review(null)}
-        complete={(proposals) => display(proposals, 'AI proposals · Exact excerpts verified')}
-      />
-    )
+  if (ai.dialog) return ai.dialog
   return (
     <Modal wide title="Suggest themes" onClose={onClose} className="groups-dialog">
       <div className="formbody">
@@ -79,21 +73,23 @@ export function Grouping({ items, onClose, clear }) {
           <Btn icon={SearchCheck} kind="small" disabled={busy || stale} onClick={local}>
             Compare locally
           </Btn>
-          {analyst && items.length <= 8 && (
+          {ai.available && items.length <= 8 && (
             <Btn
               icon={Sparkles}
               kind="small"
               disabled={busy || stale}
-              onClick={() =>
-                run(async () =>
-                  review(await api('/analyst/preview', { purpose: 'group', selection: refs(items) })),
-                )
-              }
+              onClick={() => ai.begin({ selection: refs(items) })}
+              aria-describedby="ask-group-note"
             >
-              Preview AI grouping
+              {ai.legacy ? 'Preview AI grouping' : 'Group with AI'}
             </Btn>
           )}
-          {analyst && items.length > 8 && <span>Choose up to eight reports for AI grouping.</span>}
+          {ai.available && items.length <= 8 && (
+            <span className="ask-policy-note" id="ask-group-note">
+              {ai.note}
+            </span>
+          )}
+          {ai.available && items.length > 8 && <span>Choose up to eight reports for AI grouping.</span>}
         </div>
         {!!groups && (
           <p role="status">

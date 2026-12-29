@@ -1,6 +1,6 @@
 {
   "name": "sonora-voc",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -24,6 +24,7 @@
     "test:scale": "node scripts/scale.js",
     "test:runtime": "node scripts/check-runtime.js",
     "test:team": "node scripts/team-journey.js",
+    "test:ai": "node scripts/ai-journey.js",
     "test:journeys": "node scripts/journeys.js"
   },
   "dependencies": {
