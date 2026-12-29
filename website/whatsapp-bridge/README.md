@@ -1,6 +1,6 @@
 # Heard Often WhatsApp bridge
 
-Use a dedicated WhatsApp account to collect opt-in feedback in the private Heard Often inbox. This process runs on a trusted machine with Node.js 24. It links as a WhatsApp Web companion device using [Baileys](https://github.com/WhiskeySockets/Baileys), the same general approach documented by [OpenClaw](https://docs.openclaw.ai/channels/whatsapp) and [Hermes](https://hermesagent.com/docs/user-guide/messaging/whatsapp).
+Use a dedicated WhatsApp account to collect opt-in feedback in the private Heard Often inbox. Choose the [Cloudflare listener](cloud/README.md) to receive feedback while your laptop is off or run the local Node.js 24 listener described below. Use one listener per number. Both link as a WhatsApp Web companion using [Baileys](https://github.com/WhiskeySockets/Baileys), the same general approach documented by [OpenClaw](https://docs.openclaw.ai/channels/whatsapp) and [Hermes](https://hermesagent.com/docs/user-guide/messaging/whatsapp).
 
 **This is an unofficial integration.** WhatsApp can restrict the account or change the protocol. A linked device has account-level access and may receive unrelated chats locally. Use an account dedicated to feedback and keep the host, QR screen and session folder private. For an official integration, the website Worker also supports WhatsApp Cloud API. Use one method per number to avoid duplicates.
 

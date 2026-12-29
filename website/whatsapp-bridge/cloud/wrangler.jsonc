@@ -1,0 +1,15 @@
+{
+  "name": "heardoften-whatsapp",
+  "main": "dist/worker.js",
+  "send_metrics": false,
+  "compatibility_date": "2026-12-29",
+  "compatibility_flags": ["nodejs_compat","nodejs_compat_do_not_populate_process_env"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "services": [{"binding":"INBOX","service":"heardoften"}],
+  "observability": {"enabled":false},
+  "durable_objects": {
+    "bindings": [{"name":"LISTENER","class_name":"WhatsAppListener"}]
+  },
+  "migrations": [{"tag":"v1","new_sqlite_classes":["WhatsAppListener"]}]
+}

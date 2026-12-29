@@ -1,5 +1,5 @@
-import { feedback, paired } from './feedback.js'
-import { renderCode } from './pairing.js'
+import { feedback, paired } from './message.js'
+import { renderCode } from './qr.js'
 
 // Baileys logs can include participant identifiers and protocol state.
 const silent = {

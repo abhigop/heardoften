@@ -8,3 +8,6 @@ credentials/
 creds.json
 pair.html
 *.key
+cloud/dist/
+cloud/.dev.vars*
+cloud/.wrangler/

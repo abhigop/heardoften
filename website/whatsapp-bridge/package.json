@@ -8,7 +8,8 @@
   },
   "scripts": {
     "start": "node bridge.js",
-    "test": "node --test *.test.js"
+    "test": "node --test *.test.js cloud/*.test.js",
+    "build:cloud": "node cloud/build.js"
   },
   "dependencies": {
     "baileys": "7.3.1",

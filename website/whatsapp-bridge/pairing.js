@@ -3,16 +3,9 @@ import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { once } from 'node:events'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import qrCode from 'qrcode-generator'
+export { renderCode } from './qr.js'
 
 export const port = 47842
-
-export function renderCode(text) {
-  const qr = qrCode(0, 'M')
-  qr.addData(text)
-  qr.make()
-  return qr.createDataURL(6)
-}
 
 const page = `<!doctype html>
 <html lang="en"><head>

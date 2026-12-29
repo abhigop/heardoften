@@ -33,7 +33,7 @@ Open the [local demo](http://127.0.0.1:47840/demo/). Submit a fictional note via
 | --- | --- | --- |
 | Website and demo | Category, message, origin and optional email. The sender gets a reference. | Configure the D1 binding, form salt and owner hash. |
 | GitHub | Signed events for new public issues and comments. Pull requests, bot posts and edits are skipped. | [Webhook instructions](inbound/README.md#github) |
-| WhatsApp | The chat link pre-fills `Heard Often: `. A local companion receives only new direct text matching that prefix. | [Linked device](whatsapp-bridge/README.md) or [Business Cloud API](inbound/README.md#whatsapp-cloud-api). Choose one per number. |
+| WhatsApp | The chat link pre-fills `Heard Often: `. A linked device filters incoming direct messages for this prefix. | [Cloudflare](whatsapp-bridge/cloud/README.md), [local listener](whatsapp-bridge/README.md) or [Business Cloud API](inbound/README.md#whatsapp-cloud-api). Choose one per number. |
 | Email | Exact-address routing to the Worker. Sender, subject and body are captured. Attachments are ignored. | [Email Routing instructions](inbound/README.md#incoming-email) |
 
 The private inbox has a single owner token. Anyone holding that token can read reports and change status. Keep it in a password manager, separate from the Worker. The page keeps it in memory until sign-out or navigation. To revoke it, replace `OWNER_HASH` with the hash of a fresh token. Never share the key with demo users. The WhatsApp bridge has a separate write-only credential.
@@ -56,7 +56,7 @@ npx wrangler@4.111.0 deploy --config website/wrangler.live.jsonc --dry-run
 npx wrangler@4.111.0 deploy --config website/wrangler.live.jsonc --secrets-file "$HEARDOFTEN_SECRETS_FILE"
 ```
 
-Only `website/public` is published as static assets. Set the custom hostname under the Worker’s Domains & Routes. Verify the form and owner authentication on the live domain. Check a signed GitHub delivery, the exact email route, and the paired phone separately. Publishing a link alone cannot connect WhatsApp. A sleeping or disconnected bridge can miss texts. Never share your QR code, keys or session directory.
+Only `website/public` is published as static assets. Set the custom hostname under the Worker’s Domains & Routes. Verify the form and owner authentication on the live domain. Check a signed GitHub delivery, the exact email route, and the paired phone separately. Publishing a link alone cannot connect WhatsApp. The Cloudflare listener runs independently of your computer. Disconnected devices can miss texts. Never share your QR code, keys or session directory.
 
 ## Checks
 
