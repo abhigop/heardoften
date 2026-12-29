@@ -16,3 +16,7 @@ Thumbs.db
 *.log
 .browser/
 release/
+
+# Wrangler local build output and development settings
+.wrangler/
+.dev.vars*

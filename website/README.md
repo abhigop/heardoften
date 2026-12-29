@@ -6,7 +6,13 @@ This is the static product tour. The self-hosted Node application has its own [d
 
 From the repository root, install dependencies with `npm ci`. With Chrome installed, run `node website/test.js` to check the responsive layouts, links, interactions and accessibility. Run `npm run build` and `node website/capture.js` to refresh the product screenshots. The capture script uses a temporary demo.
 
-For a persistent local preview, run `npx wrangler@4.111.0 dev --config website/wrangler.jsonc --ip 127.0.0.1 --port 47840` and visit http://127.0.0.1:47840/. Stop it with Ctrl+C.
+For a local preview, run the following command and visit http://127.0.0.1:47840/. Stop the server with Ctrl+C.
+
+```sh
+npx wrangler@4.111.0 dev --config website/wrangler.jsonc --local --compatibility-date 2026-07-17 --ip 127.0.0.1 --port 47840
+```
+
+The date override applies to the local emulator bundled with this Wrangler release. Deployment uses the date in `wrangler.jsonc`. For a quick preview without Cloudflare header rules, run `python -m http.server 47840 --bind 127.0.0.1 --directory website/public` instead.
 
 ## Publish
 
