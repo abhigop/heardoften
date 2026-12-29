@@ -1,0 +1,25 @@
+name: sonora
+services:
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN to the exact HTTPS origin of your private proxy}"
+    ports:
+      - target: 47839
+        published: "${SONORA_PORT:-47839}"
+        host_ip: 127.0.0.1
+        protocol: tcp
+    volumes:
+      - data:/var/lib/sonora
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  data:

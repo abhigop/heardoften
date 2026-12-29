@@ -1,0 +1,37 @@
+name: Bug report
+description: Share a problem that others can reproduce with fictional feedback.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Use fictional data. Leave out credentials, receipt links, logs, customer text and personal details.
+
+        For possible security or privacy issues, [contact the maintainer privately](https://abhinandgopal.com/#contact) instead. Ask for a secure channel before sharing details.
+  - type: input
+    id: environment
+    attributes:
+      label: Which version and environment did you use?
+      description: Include the release or commit, operating system, Node.js version and browser if relevant.
+      placeholder: Sonora 2.0.0, Windows, Node.js 24, Chrome, demo mode
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Start from the sample demo or an empty test workspace. Give the smallest steps that show the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Describe what you saw. Only attach screenshots made from fictional data.
+    validations:
+      required: true

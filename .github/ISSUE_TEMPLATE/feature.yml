@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest a change to Sonora or ask for a new feedback source.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use fictional examples. Please keep customer text, private links, credentials and personal details out of this public issue.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Who needs this and what are they trying to do?
+      placeholder: Our support team receives the same request in two channels and wants to find the related theme while replying.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a good result look like?
+      description: Give one example we could use to check whether the change works.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: What have you tried?
+      description: A workaround, an alternative or a link to public API documentation can help.

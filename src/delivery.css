@@ -1,0 +1,35 @@
+.delivery-target,
+.ticket-linked,
+.ticket-review article {
+  border-radius: 10px;
+  padding: 14px;
+  background: #f6f7fb;
+  display: grid;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+.delivery-target p,
+.ticket-linked p {
+  font-size: 12px;
+  color: #5f6575;
+}
+.ticket-review {
+  display: grid;
+  gap: 15px;
+  overflow-wrap: anywhere;
+}
+.ticket-review article p {
+  white-space: pre-wrap;
+}
+.ticket-dialog textarea {
+  line-height: 1.57;
+}
+.ticket-dialog .foot,
+.theme-tools {
+  flex-wrap: wrap;
+}
+@media (max-width: 550px) {
+  .ticket-dialog .foot .btn {
+    flex: 1 0 auto;
+  }
+}

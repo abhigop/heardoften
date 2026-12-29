@@ -1,0 +1,25 @@
+# Explicit build inputs keep local databases, secrets, previews and models off the builder.
+**
+!package.json
+!package-lock.json
+!scripts/
+!scripts/build.js
+!scripts/backup.js
+!scripts/recover.js
+!server/
+!server/*.js
+!server/providers/
+!server/providers/*.js
+!shared/
+!shared/*.js
+!public/
+!public/**
+!src/
+!src/**
+**/node_modules/
+**/semantic/
+**/.env*
+**/*.sqlite*
+**/*.key
+**/*.pem
+**/setup-token.txt

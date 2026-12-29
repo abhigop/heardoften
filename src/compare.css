@@ -1,0 +1,146 @@
+.comparison-controls {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin: 10px 0 20px;
+}
+.comparison-controls label {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  color: #595f76;
+}
+.comparison-controls select {
+  font-size: 13px;
+  min-width: 150px;
+}
+.comparison-controls .btn {
+  margin-left: auto;
+}
+.matrix-intro {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.matrix-intro h2 {
+  margin-bottom: 4px;
+}
+.matrix-scroll {
+  overflow-x: auto;
+  margin: 14px 0 10px;
+  padding: 0 0 7px;
+  scrollbar-width: thin;
+}
+.matrix-scroll table {
+  width: 100%;
+  border-spacing: 5px;
+  table-layout: fixed;
+}
+.matrix-scroll th,
+.matrix-scroll td {
+  padding: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.matrix-scroll th {
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 540;
+  color: #575b71;
+  padding: 9px 3px;
+}
+.matrix-scroll th:first-child {
+  width: 206px;
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: white;
+  z-index: 1;
+}
+.matrix-scroll th button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--ink);
+  width: 100%;
+  text-align: left;
+}
+.matrix-scroll th button:hover {
+  color: var(--accent);
+}
+.matrix-scroll th button > span:last-child {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.matrix-cell,
+.matrix-blank {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+}
+.matrix-cell {
+  color: #211937;
+  background: #f3f4f9;
+}
+.matrix-blank {
+  background: #f7f8fb;
+  color: #787b8e;
+}
+.matrix-cell b {
+  font-size: 14px;
+  font-weight: 605;
+}
+.matrix-cell span {
+  font-size: 11px;
+}
+.matrix-cell:hover {
+  box-shadow: inset 0 0 0 2px #7052e1;
+}
+.matrix-foot {
+  margin-top: 10px;
+}
+@media (max-width: 730px) {
+  .comparison-controls {
+    gap: 8px;
+  }
+  .comparison-controls label {
+    min-width: 0;
+    flex: 1 1 125px;
+  }
+  .comparison-controls select {
+    min-width: 0;
+  }
+  .matrix-scroll th:first-child {
+    width: 134px;
+  }
+  .matrix-scroll .themeicon {
+    display: none;
+  }
+  .matrix-scroll th button {
+    font-size: 12px;
+  }
+  .matrix-scroll th button > span:last-child {
+    overflow-wrap: anywhere;
+  }
+  .matrix-panel.panel {
+    padding: 15px;
+  }
+}
+@media (max-width: 390px) {
+  .matrix-scroll th:first-child {
+    position: static;
+    width: 118px;
+  }
+}

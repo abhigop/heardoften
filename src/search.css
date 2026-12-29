@@ -1,0 +1,115 @@
+.calendar-shortcuts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.single-day-chart {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 0;
+}
+.single-day-chart div {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: #53576e;
+}
+.single-day-chart i {
+  height: 9px;
+  background: #7553ea;
+  border-radius: 6px;
+}
+.single-day-chart div + div i {
+  background: #aeb2c8;
+}
+.textsearch .search-tools {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 28px;
+  margin-right: -6px;
+  flex: none;
+  border-radius: 6px;
+}
+.textsearch .search-tools svg {
+  color: #575977;
+}
+.textsearch .search-tools:hover {
+  background: #efeaff;
+}
+.advanced-search .formbody {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.advanced-examples summary {
+  font-size: 13px;
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 570;
+}
+.search-samples {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+.search-samples button code {
+  padding: 3px 6px;
+  font-size: 12px;
+}
+.search-samples button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: left;
+  padding: 8px 10px;
+  color: #464a63;
+}
+.search-samples span {
+  margin-right: auto;
+}
+.search-samples button:hover {
+  border-color: #beb1ed;
+}
+.search-samples code {
+  color: #5938bc;
+  overflow-wrap: anywhere;
+}
+.advanced-search .muted {
+  font-size: 13px;
+}
+.search-count {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  background: #f2efff;
+  color: #4f368f;
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+.search-count span {
+  font-size: 12px;
+}
+.advanced-search .contact-log {
+  padding: 0;
+  border: 0;
+}
+@media (max-width: 460px) {
+  .search-samples span {
+    width: 100%;
+  }
+  .search-samples code {
+    margin-right: auto;
+  }
+  .advanced-search .foot {
+    padding: 12px;
+  }
+}

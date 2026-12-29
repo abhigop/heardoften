@@ -1,0 +1,56 @@
+{
+  "name": "sonora-voc",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "recover": "node scripts/recover.js",
+    "backup": "node scripts/backup.js",
+    "dev": "node scripts/build.js && node server/main.js --demo",
+    "start": "node server/main.js",
+    "demo": "node server/main.js --demo",
+    "open": "node scripts/open.js",
+    "stop": "node scripts/stop.js",
+    "release": "node scripts/release.js",
+    "release:runtime": "npm run build && node scripts/runtime.js",
+    "format": "prettier --write --single-quote --no-semi --print-width 110 \"server/**/*.js\" \"shared/*.js\" \"src/*.{css,jsx}\" \"scripts/*.js\" \"test/*.js\" \"semantic/*.js\"",
+    "test": "node --test test/*.test.js",
+    "check": "npm run build && npm test",
+    "test:browser": "node scripts/browser.js",
+    "test:scale": "node scripts/scale.js",
+    "test:runtime": "node scripts/check-runtime.js",
+    "test:team": "node scripts/team-journey.js",
+    "test:journeys": "node scripts/journeys.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^6.0.1",
+    "compression": "^1.8.2",
+    "express": "^5.3.0",
+    "lucide-react": "^1.96.0",
+    "papaparse": "^5.7.2",
+    "qrcode-generator": "2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "simple-icons": "^13.21.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "jsqr": "1.4.0",
+    "prettier": "^3.10.3"
+  },
+  "license": "MIT",
+  "description": "Self-hosted voice of the customer software for product teams",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abhigop/sonora.git"
+  },
+  "bugs": "https://github.com/abhigop/sonora/issues",
+  "author": "Abhinand Gopal"
+}

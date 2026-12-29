@@ -1,0 +1,252 @@
+.plan-cap.panel {
+  padding: 23px 26px;
+  color: #24233c;
+  border-color: #e0ddf4;
+  background: linear-gradient(115deg, #f4f2ff, #fcfbff 55%, #edf6fc);
+  overflow-wrap: anywhere;
+}
+.plan-head,
+.plan-intro,
+.plan-share,
+.plan-picks,
+.plan-picks button,
+.plan-theme,
+.plan-theme small,
+.rice-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.plan-head,
+.plan-share {
+  justify-content: space-between;
+}
+.plan-head h2 {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+}
+.plan-cap p,
+.plan-intro p,
+.rice-preview p {
+  color: #5c5a72;
+  font-size: 13px;
+}
+.plan-head .field {
+  flex: 0 0 auto;
+  font-size: 12px;
+  width: 184px;
+}
+.plan-head .field input {
+  height: 34px;
+}
+.plan-totals {
+  display: flex;
+  align-items: center;
+  gap: 4%;
+  row-gap: 14px;
+  flex-wrap: wrap;
+  margin: 19px 0 3px;
+}
+.plan-totals > div {
+  display: grid;
+  gap: 3px;
+}
+.plan-totals b {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+.plan-totals span {
+  color: #575570;
+  font-size: 12px;
+}
+.plan-cap .over :is(span, b),
+.plan-cap p.plan-warn {
+  color: #b13d39;
+}
+.plan-meter {
+  height: 5px;
+  border-radius: 9px;
+  background: #e9e6f9;
+  margin: 15px 0;
+}
+.plan-meter i,
+.plan-score i {
+  display: block;
+  background: #7e63dc;
+  border-radius: 6px;
+  height: 100%;
+}
+.plan-meter.over i {
+  background: #cc584e;
+}
+.plan-picks {
+  flex-wrap: wrap;
+  margin: 17px 0 10px;
+  gap: 6px;
+}
+.plan-picks button {
+  padding: 5px 8px;
+  background: white;
+  border: 1px solid #dfdcf1;
+  border-radius: 6px;
+  font-size: 12px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.plan-share {
+  margin-top: 12px;
+}
+.plan-share p {
+  font-size: 12px;
+}
+.plan-intro {
+  margin: 25px 0 15px;
+  align-items: start;
+}
+.plan-intro svg,
+.rice-preview svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.plan-intro h3 {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.plan-table {
+  overflow: hidden;
+}
+.plan-row {
+  display: grid;
+  grid-template-columns: 18px minmax(170px, 1fr) 0.31fr 0.25fr 0.34fr 0.28fr 0.31fr 82px;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.plan-row + .plan-row {
+  border-top: 1px solid var(--line);
+}
+.plan-row.chosen {
+  background: #f8f7ff;
+}
+.plan-labels {
+  background: #fafafd;
+  font-size: 12px;
+  color: #616478;
+  font-weight: 540;
+}
+.plan-row > p {
+  color: #616478;
+  grid-column: 3/-2;
+  font-size: 12px;
+}
+.plan-score {
+  color: #4d33a9;
+  font-size: 14px;
+  min-width: 0;
+}
+.plan-score i {
+  height: 4px;
+  margin-top: 4px;
+}
+.plan-theme {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plan-theme b {
+  font-size: 14px;
+  font-weight: 590;
+}
+.plan-theme:hover b {
+  text-decoration: underline;
+  color: var(--accent);
+}
+.plan-theme small {
+  color: #666a7c;
+  font-size: 11.5px;
+  gap: 4px;
+}
+.rice-preview {
+  background: #f5f2ff;
+  padding: 16px;
+  border-radius: 10px;
+}
+@media (max-width: 1210px) {
+  .plan-labels {
+    display: none;
+  }
+  .plan-row:not(.plan-labels) {
+    grid-template-columns: 20px repeat(5, minmax(0, 1fr)) 77px;
+    gap: 10px;
+  }
+  .plan-theme {
+    grid-column: 2/-2;
+  }
+  .plan-row > .btn {
+    grid-row: 1;
+    grid-column: -2;
+  }
+  .plan-row > span[data-title]:before {
+    display: block;
+    content: attr(data-title);
+    color: #606478;
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .plan-row > span:first-of-type {
+    grid-column: 2;
+  }
+  .plan-row > p {
+    grid-column: 2/-1;
+  }
+}
+@media (max-width: 680px) {
+  .plan-cap.panel {
+    padding: 16px;
+  }
+  .plan-head,
+  .plan-share {
+    align-items: start;
+    flex-direction: column;
+  }
+  .plan-totals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .plan-totals b {
+    font-size: 19px;
+  }
+  .plan-row:not(.plan-labels) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 14px 12px;
+    gap: 9px;
+  }
+  .plan-row > input {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .plan-theme {
+    grid-column: 1/-1;
+    grid-row: 1;
+    margin-left: 24px;
+  }
+  .plan-theme .themeicon {
+    display: none;
+  }
+  .plan-row > span:first-of-type {
+    grid-column: 1;
+  }
+  .plan-row > .btn {
+    grid-row: 3;
+    grid-column: 1/-1;
+  }
+  .plan-row > p {
+    grid-column: 1/-1;
+  }
+  .plan-row > span[data-title]:before {
+    font-size: 10px;
+  }
+}

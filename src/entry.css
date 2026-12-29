@@ -1,0 +1,213 @@
+main.loginpage {
+  margin: 0;
+}
+.loginpage details summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 13px;
+}
+.loginpage details p {
+  margin-top: 10px !important;
+}
+.searchmodal .searchresults {
+  overflow: auto;
+  max-height: min(435px, 54dvh);
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.searchmodal .searchresults button {
+  min-height: 40px;
+  align-items: center;
+  padding: 7px 9px;
+}
+.searchmodal .searchresults h4 {
+  color: #656979;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin: 12px 8px 5px;
+}
+.searchmodal .searchresults button[aria-selected='true'] {
+  background: var(--lav);
+  color: #4a2ba8;
+}
+.searchmodal .searchresults button > svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+.searchmodal .searchresults button small {
+  max-width: 24%;
+  margin-left: auto;
+  color: #606577;
+  font-size: 11px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+.searchmodal .searchresults span.avatar {
+  display: grid;
+  place-items: center;
+}
+.jump-hints span {
+  color: #626679;
+  font-size: 12px;
+  margin-right: auto;
+}
+.searchmodal .jump-hints {
+  min-height: 56px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.loginpage.entry-page {
+  margin: 0;
+  padding: 36px 24px;
+  background: radial-gradient(circle at 25% 12%, #edecfc, transparent 60%), #f8f9fd;
+}
+.entry-page .entry-layout {
+  width: min(960px, 93vw);
+  display: grid;
+  grid-template-columns: 1fr 1.075fr;
+  align-items: stretch;
+  border: 1px solid #e1e2ec;
+  border-radius: 22px;
+  box-shadow: 0 22px 64px #302b620e;
+  overflow: hidden;
+  background: white;
+}
+.entry-layout form.panel {
+  padding: 42px 52px;
+  align-content: center;
+  box-shadow: none;
+  border: none;
+  background: white;
+  border-radius: 0;
+  min-width: 0;
+}
+.entry-layout .brand {
+  color: white;
+  justify-content: start;
+  font-size: 23px;
+}
+.entry-layout h1 {
+  font-size: 25px;
+}
+.entry-cover {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 534px;
+  gap: 22px;
+  padding: 45px;
+  color: white;
+  background: radial-gradient(ellipse at 100% 86%, #433482, transparent 70%), #1e1f3b;
+}
+.entry-cover .brand img {
+  filter: brightness(1.5);
+}
+.entry-cover .signal-art {
+  width: 136%;
+  height: 30%;
+  bottom: 4%;
+  right: -3%;
+  opacity: 0.9;
+}
+.entry-cover > div {
+  padding-bottom: 95px;
+  max-width: 360px;
+}
+.entry-cover h2 {
+  font-size: 34px;
+  color: #fff;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  font-weight: 620;
+}
+.entry-cover p {
+  color: #d1d0e8;
+  font-size: 15px;
+  line-height: 1.65;
+  margin-top: 18px;
+}
+.entry-cover small {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #e0dffb;
+  font-size: 12px;
+}
+.entry-page .entry-layout .field small {
+  color: #606578;
+}
+.entry-page .entry-layout .btn.primary {
+  height: 42px;
+}
+@media (max-width: 900px) {
+  .entry-layout form.panel {
+    padding: 32px;
+  }
+  .entry-cover {
+    padding: 34px;
+  }
+  .entry-cover h2 {
+    font-size: 30px;
+  }
+}
+@media (max-width: 740px) {
+  .loginpage.entry-page {
+    padding: 18px 12px;
+  }
+  .entry-page .entry-layout {
+    width: min(94vw, 458px);
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 15px;
+  }
+  .entry-layout form.panel {
+    padding: 24px;
+    gap: 13px;
+  }
+  .entry-layout .brand {
+    margin: 0 !important;
+    font-size: 20px;
+  }
+  .entry-layout h1 {
+    font-size: 22px;
+  }
+  .entry-cover {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    min-height: 0;
+    padding: 24px;
+    gap: 12px;
+  }
+  .entry-cover .signal-art {
+    height: 110%;
+    width: 55%;
+    bottom: -4%;
+    opacity: 0.45;
+  }
+  .entry-cover > div {
+    display: none;
+  }
+  .entry-cover small {
+    font-size: 11px;
+  }
+  .entry-cover small svg {
+    display: none;
+  }
+  .jump-hints span {
+    display: none;
+  }
+  .searchmodal .searchresults button small {
+    max-width: 28%;
+  }
+  .searchmodal .searchresults button {
+    gap: 8px;
+  }
+}

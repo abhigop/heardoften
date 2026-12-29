@@ -1,0 +1,221 @@
+.modal.wide.tr-dialog {
+  width: 720px;
+  scroll-padding-top: 80px;
+  scroll-padding-bottom: 96px;
+}
+
+.tr-upload,
+.tr-section,
+.tr-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tr-upload > textarea {
+  background: #fbfbfe;
+  padding: 14px;
+  line-height: 1.6;
+  min-height: 156px;
+}
+.tr-upload > textarea::placeholder {
+  color: #666c80;
+}
+
+.tr-row,
+.tr-actions,
+.tr-row label,
+.tr-done {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  min-width: 0;
+}
+
+.tr-row {
+  justify-content: space-between;
+}
+
+.tr-row label {
+  cursor: pointer;
+  flex: 1;
+  font-size: 13px;
+}
+
+.tr-row label > b,
+.tr-row label > span,
+.tr-quote p {
+  overflow-wrap: anywhere;
+}
+
+.tr-actions {
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tr-dialog small,
+.tr-section > p,
+.tr-count,
+.tr-pages > span,
+.tr-footer p {
+  color: #5d6275;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.tr-details summary {
+  color: var(--accent);
+  font-weight: 540;
+  font-size: 13px;
+  cursor: pointer;
+}
+.tr-details > .formgrid,
+.tr-speaker > .formgrid {
+  margin-top: 12px;
+}
+
+.tr-section h3 {
+  scroll-margin-top: 12px;
+}
+.tr-people {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: clip;
+}
+.tr-speaker {
+  padding: 9px 14px;
+}
+.tr-speaker + .tr-speaker {
+  border-top: 1px solid var(--line);
+}
+.tr-speaker > .tr-row,
+.tr-speaker label {
+  flex-wrap: nowrap;
+}
+.tr-speaker > .formgrid {
+  padding-bottom: 6px;
+}
+.tr-speaker label > span {
+  min-width: 0;
+}
+.tr-speaker small {
+  display: block;
+}
+.tr-count,
+.tr-time {
+  font-variant-numeric: tabular-nums;
+}
+.tr-time {
+  font-size: 12px;
+  color: var(--accent);
+}
+.tr-mask > span {
+  flex: 1 1 220px;
+}
+.tr-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(125px, 26%);
+  align-items: center;
+  gap: 10px;
+}
+.tr-quote {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px 13px;
+}
+.tr-quote.picked {
+  background: #f9f8ff;
+  border-color: #cbc0f3;
+}
+.tr-quote .tr-row {
+  flex-wrap: nowrap;
+}
+.tr-quote p {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--body);
+  margin: 4px 0 0 24px;
+  white-space: pre-wrap;
+}
+.tr-quote.picked p {
+  color: var(--ink);
+}
+.tr-quote .tr-attribution small {
+  background: #f0f1f5;
+  font-size: 11.5px;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.tr-edit {
+  margin-top: 8px;
+}
+.tr-empty {
+  padding: 20px 0;
+  text-align: center;
+}
+
+.tr-done svg {
+  color: var(--green);
+}
+.tr-receipt button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 12px 6px;
+  color: var(--body);
+}
+.tr-receipt button:hover {
+  background: var(--light);
+}
+.tr-receipt button svg {
+  color: var(--accent);
+  flex: none;
+}
+.tr-receipt button > span {
+  min-width: 0;
+  flex: 1;
+  font-size: 13px;
+}
+.tr-receipt button span > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tr-dialog .tr-footer {
+  flex-wrap: wrap;
+}
+.tr-footer .errorbox,
+.tr-footer p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .tr-dialog .formgrid,
+  .tr-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tr-quote,
+  .tr-speaker {
+    padding: 10px;
+  }
+  .tr-quote p {
+    margin-left: 0;
+  }
+  .tr-row label {
+    gap: 6px;
+  }
+  .tr-upload .tr-actions {
+    justify-content: flex-start;
+  }
+  .tr-dialog .tr-footer button {
+    max-width: 100%;
+    white-space: normal;
+  }
+}

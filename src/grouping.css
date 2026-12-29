@@ -1,0 +1,54 @@
+.group-proposal {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 12px;
+}
+.group-quote {
+  display: flex;
+  gap: 11px;
+  padding: 13px;
+  background: #f6f7fb;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #404256;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.group-quote strong,
+.group-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.group-quote p {
+  margin-top: 5px;
+  white-space: pre-wrap;
+  max-height: 180px;
+  overflow: auto;
+}
+.group-quote input {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.group-quote:has(input:checked) {
+  background: #f4f1ff;
+  color: #3f3863;
+}
+.group-actions span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.bulkbar:has(.suggest-groups) {
+  flex-wrap: wrap;
+}
+@media (max-width: 560px) {
+  .group-proposal {
+    padding: 10px;
+  }
+  .groups-dialog .foot {
+    flex-wrap: wrap;
+  }
+}
