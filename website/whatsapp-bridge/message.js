@@ -97,11 +97,17 @@ export async function post(token, body, status = false, request = fetch) {
   try {
     const response = await request(endpoint + (status ? '/status' : ''), {
       method: 'POST',
-      redirect: 'error',
+      // Workers supports manual redirect handling. Never forward the token or
+      // treat a redirect as a receipt, on either the Worker or the desktop.
+      redirect: 'manual',
       signal: AbortSignal.timeout(10000),
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify(body),
     })
+    if (response.redirected || (response.status >= 300 && response.status < 400)) {
+      await response.body?.cancel()
+      return { code: 0 }
+    }
     if (response.ok) {
       // The inbox responds only after committing the report. A 200 HTML page
       // (e.g. a parked domain) is not a receipt and cannot trigger a reply.

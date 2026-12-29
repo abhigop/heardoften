@@ -129,7 +129,7 @@ test('fixed HTTPS destination, authorization, no redirects, bounded timeouts and
   const fake = async (url, options) => {
     sent++
     assert.equal(url, 'https://heardoften.com/api/hooks/whatsapp-linked/status')
-    assert.equal(options.redirect, 'error')
+    assert.equal(options.redirect, 'manual')
     assert.equal(options.method, 'POST')
     assert.equal(options.headers.Authorization, 'Bearer ' + token)
     assert.equal(options.body, '{"connected":true}')

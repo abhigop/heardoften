@@ -272,6 +272,7 @@ test('new eligible messages get one fixed thank-you only after a durable inbox r
 test('the receipt gate rejects a 200 parked page and invalid success responses', async () => {
   for (const r of [
     new Response('<html>parked</html>'),
+    Response.redirect('https://example.org/untrusted', 307),
     Response.json({ ok: false }),
     Response.json({}),
     new Response('malformed', { headers: { 'Content-Type': 'application/json' } }),
