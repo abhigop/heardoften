@@ -37,7 +37,14 @@ async function run() {
   const queue = new Outbox(join(dir, 'queue.sqlite'), number)
   const auth = await useSqliteAuthState({ dbPath: join(dir, 'session.sqlite'), driver: 'node:sqlite' })
   const makeSession = () =>
-    session({ number, auth, queue, socket, send: (body, status) => post(token, body, status) })
+    session({
+      number,
+      auth,
+      queue,
+      socket,
+      send: (body, status) => post(token, body, status),
+      onDisconnect: (code) => report('WhatsApp connection closed. Status ' + code),
+    })
   bridge = makeSession()
   async function renew() {
     if (stopping || renewing || bridge?.snapshot().state !== 'expired' || auth.state.creds.me) return false

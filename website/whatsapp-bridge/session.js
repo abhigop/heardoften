@@ -16,7 +16,7 @@ const silent = {
 }
 const terminal = new Set([401, 403, 405, 411, 440, 500])
 
-export function session({ number, auth, queue, socket, send, clock = Date.now }) {
+export function session({ number, auth, queue, socket, send, clock = Date.now, onDisconnect = () => {} }) {
   let state = 'connecting'
   let qr,
     expiry,
@@ -25,6 +25,7 @@ export function session({ number, auth, queue, socket, send, clock = Date.now })
     stopped = false,
     active = false
   let offeredCode = false
+  let freshLogin = false
   let lastHeartbeat = 0,
     unhealthy = false
   let reports = Promise.resolve(),
@@ -61,6 +62,8 @@ export function session({ number, auth, queue, socket, send, clock = Date.now })
   }
   function reconnect({ statusCode, attempt, initiatedBy }) {
     if (stopped) return false
+    // Expose only the numeric disconnect code, never an error object or stanza.
+    onDisconnect(Number.isInteger(statusCode) && statusCode >= 100 && statusCode <= 599 ? statusCode : 0)
     // Baileys reports exhaustion of its QR batch as a local timeout.
     if (initiatedBy === 'local' && statusCode !== 408) {
       pause('paused')
@@ -79,7 +82,12 @@ export function session({ number, auth, queue, socket, send, clock = Date.now })
       return Math.min(1800000, 300000 * attempt)
     }
     state = 'reconnecting'
-    if (statusCode === 515 && attempt === 1) return 500
+    // A successful scan requires an immediate new connection. Unused QR batches
+    // can already have consumed several attempts before the first login.
+    if (statusCode === 515 && (freshLogin || attempt === 1)) {
+      freshLogin = false
+      return 500
+    }
     return Math.min(120000, 2000 * 2 ** (attempt - 1)) + Math.floor(Math.random() * 1000)
   }
   function valid() {
@@ -119,6 +127,7 @@ export function session({ number, auth, queue, socket, send, clock = Date.now })
         state = 'reconnecting'
       } else if (update.connection === 'open') {
         if (!valid()) return pause('mismatch')
+        freshLogin = false
         qr = undefined
         state = 'linked'
         openedSec = Math.floor(clock() / 1000)
@@ -135,6 +144,7 @@ export function session({ number, auth, queue, socket, send, clock = Date.now })
           pause('failed')
         }
       } else if (update.connection === 'connecting' || update.isNewLogin) {
+        if (update.isNewLogin) freshLogin = true
         offline()
         state = 'connecting'
       }
